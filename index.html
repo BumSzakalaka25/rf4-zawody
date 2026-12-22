@@ -158,6 +158,10 @@
             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/50 px-3 py-1 text-xs font-bold text-amber-200">
               🛡️ Do nagród dorzuciła się Polska Administracja RF4.pl
             </span>
+            <span id="liveSyncBadge" class="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 border border-slate-600 px-2.5 py-1 text-[11px] font-bold text-slate-300">
+              <span class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+              Łączenie z bazą...
+            </span>
           </div>
           <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
             Wielkie Zawody Świąteczne <span class="text-amber-300">RF4</span>
@@ -181,23 +185,24 @@
         </div>
       </div>
 
+      <!-- Przyciski kanałów YT / Twitch / Discord -->
+      <div class="mt-4 flex flex-wrap items-center gap-2.5">
+        <a href="https://www.youtube.com/@bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="inline-flex items-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-red-300/40 shadow-md transition">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a href="https://www.twitch.tv/bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="Twitch" class="inline-flex items-center gap-2 rounded-xl bg-purple-700/90 hover:bg-purple-600 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-purple-300/40 shadow-md transition">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+          <span>Twitch</span>
+        </a>
+        <a href="https://discord.gg/zZK84s58q" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-indigo-300/40 shadow-md transition">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Discord</span>
+        </a>
+      </div>
+
       <!-- Nawigacja zakładek -->
-<!-- Przyciski kanałów YT / Twitch / Discord -->
-<div class="mt-4 flex flex-wrap items-center gap-2.5">
-  <a href="https://www.youtube.com/@bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="inline-flex items-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-red-300/40 shadow-md transition">
-    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-    <span>YouTube</span>
-  </a>
-  <a href="https://www.twitch.tv/bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="Twitch" class="inline-flex items-center gap-2 rounded-xl bg-purple-700/90 hover:bg-purple-600 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-purple-300/40 shadow-md transition">
-    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
-    <span>Twitch</span>
-  </a>
-  <a href="https://discord.gg/zZK84s58q" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-indigo-300/40 shadow-md transition">
-    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-    <span>Discord</span>
-  </a>
-</div>      
-<nav aria-label="Nawigacja zawodów" class="mt-5 flex flex-wrap gap-2">
+      <nav aria-label="Nawigacja zawodów" class="mt-5 flex flex-wrap gap-2">
         <button data-tab="standings" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
           📊 Tabele i Klasyfikacja
         </button>
@@ -384,11 +389,11 @@
 
         <!-- Zapisy + Pula nagród -->
         <div class="xl:col-span-5 space-y-5">
-          <!-- Formularz zapisów (symulacja linku z czatu) -->
+          <!-- Formularz zapisów (link z czatu) -->
           <div class="rounded-2xl gold-border bg-gradient-to-b from-[#102d29]/90 to-[#0d1d33]/95 p-4 sm:p-5">
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-lg font-extrabold text-white">✍️ Zapisz się do losowania</h3>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">Link z czatu</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">Live Firestore</span>
             </div>
             <p class="text-xs text-slate-300 mb-3">
               Wpisz swój nick z RF4 / czatu, aby trafić do aktualnej puli Koła Fortuny.
@@ -520,11 +525,18 @@
     <!-- ZAKŁADKA 5: PANEL MODERATORA -->
     <section id="tab-mod" class="tab-panel hidden space-y-5">
       <div id="modLockBox" class="mx-auto max-w-md rounded-2xl gold-border bg-navycard/95 p-6 text-center space-y-4">
-        <h2 class="text-xl font-extrabold text-amber-300">🔒 Panel Moderatora</h2>
-        <p class="text-xs text-slate-400">Wpisz PIN moderatora (domyślnie: <code class="text-amber-200">2026</code>), aby zarządzać wynikami i Kołem Fortuny.</p>
-        <form id="modUnlockForm" class="flex gap-2">
-          <input id="modPinInput" type="password" placeholder="PIN" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
-          <button type="submit" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-sm cursor-pointer">Odblokuj</button>
+        <h2 class="text-xl font-extrabold text-amber-300">🔒 Panel Moderatora (Firebase Auth)</h2>
+        <p class="text-xs text-slate-400">Zaloguj się kontem moderatora dodanym w Firebase Authentication oraz kolekcji <code class="text-amber-200">moderators</code>.</p>
+        <form id="modUnlockForm" class="space-y-3 text-left">
+          <div>
+            <label for="modEmailInput" class="block text-xs font-semibold text-amber-200 mb-1">E-mail moderatora</label>
+            <input id="modEmailInput" type="email" required placeholder="mod@twojadomena.pl" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
+          </div>
+          <div>
+            <label for="modPasswordInput" class="block text-xs font-semibold text-amber-200 mb-1">Hasło</label>
+            <input id="modPasswordInput" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
+          </div>
+          <button id="modLoginBtn" type="submit" class="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2.5 text-sm cursor-pointer">Zaloguj się</button>
         </form>
         <p id="modPinError" class="text-xs text-rose-300 min-h-[1rem]"></p>
       </div>
@@ -534,6 +546,7 @@
         <div class="rounded-2xl gold-border bg-navycard/95 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-xl font-extrabold text-amber-300">🛠️ Panel Moderatora</h2>
+            <span id="modUserBadge" class="text-xs text-emerald-300 font-semibold"></span>
             <button id="modToggleRegBtn" type="button" class="rounded-xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider border transition cursor-pointer"></button>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -551,7 +564,7 @@
               ↺ Przywróć dane demo
             </button>
             <button id="modLockBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3.5 py-2 text-xs font-semibold text-slate-200 cursor-pointer">
-              Zablokuj
+              Wyloguj
             </button>
           </div>
         </div>
@@ -691,13 +704,53 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      collection,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp,
+      writeBatch,
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // =========================================================================
+    // KONFIGURACJA FIREBASE
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuWo_obm1_9mo_kpcXGabebKoKyvYpvcU",
+      authDomain: "rf4-zawody.firebaseapp.com",
+      databaseURL: "https://rf4-zawody-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "rf4-zawody",
+      storageBucket: "rf4-zawody.firebasestorage.app",
+      messagingSenderId: "1065160322833",
+      appId: "1:1065160322833:web:1dbb299d5f7295d705e6b0",
+      measurementId: "G-TSGY9ER7MD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const tournamentDocRef = doc(db, 'tournament', 'main');
+    const participantsColRef = collection(db, 'participants');
+
     // =========================================================================
     // KONFIGURACJA I DANE DOMYŚLNE
     // =========================================================================
-    const STORAGE_KEY = 'rf4_xmas_tournament_v3';
+    const UI_PREFS_KEY = 'rf4_xmas_ui_prefs_v1';
     const SESSION_REG_KEY = 'rf4_xmas_registered_nick_v1';
-    const MOD_PIN = '2026';
 
     const PLACE_POINTS = [83, 73, 61, 53, 43, 37, 31, 23, 17, 11];
     const TROPHY_POINTS = 9;
@@ -731,7 +784,6 @@
 
     function generateDayEntries(nicks, seed) {
       const arr = [...nicks];
-      // Deterministyczne przetasowanie zależne od numeru dnia (każdego dnia inna kolejność 1..50)
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor((Math.sin(seed * 97 + i * 31.7) * 10000 % 1 + 1) % 1 * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -745,16 +797,8 @@
       });
     }
 
-    const DEFAULT_STATE = {
-      activeTab: 'standings',
-      activeDay: 1,
-      modDay: 1,
-      showAllDaily: false,
-      showAllOverall: false,
-      dailySearch: '',
-      overallSearch: '',
+    const DEFAULT_TOURNAMENT_DATA = {
       registrationOpen: true,
-      soundEnabled: true,
       decayFactor: 0.5,
       prizePool: [
         'Zeiman Bird 2 GSX 40S',
@@ -764,16 +808,6 @@
         'Tunguska lures pack',
         '7 dni premium',
       ],
-      participants: [
-        { nick: 'ZłotyLeszcz', platform: 'YouTube', wins: 0 },
-        { nick: 'KarpikWKapciach', platform: 'Twitch', wins: 1 },
-        { nick: 'PanUkleja', platform: 'YouTube', wins: 0 },
-        { nick: 'ŻyłkaZardzewiała', platform: 'Discord', wins: 0 },
-        { nick: 'SzczupakWOkularach', platform: 'Twitch', wins: 2 },
-        { nick: 'ŚledźNaSaneczkach', platform: 'YouTube', wins: 0 },
-        { nick: 'VengaDreamer', platform: 'Twitch', wins: 0 },
-        { nick: 'PoseidonKing', platform: 'YouTube', wins: 0 },
-      ],
       days: {
         1: generateDayEntries(DEMO_NICKS_50, 1),
         2: generateDayEntries(DEMO_NICKS_50, 2),
@@ -781,42 +815,159 @@
       },
     };
 
-    let state = loadState();
+    function loadUiPrefs() {
+      try {
+        const raw = localStorage.getItem(UI_PREFS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveUiPrefs() {
+      try {
+        localStorage.setItem(
+          UI_PREFS_KEY,
+          JSON.stringify({
+            activeTab: state.activeTab,
+            activeDay: state.activeDay,
+            modDay: state.modDay,
+            showAllDaily: state.showAllDaily,
+            showAllOverall: state.showAllOverall,
+            soundEnabled: state.soundEnabled,
+          })
+        );
+      } catch (_) {}
+    }
+
+    const uiPrefs = loadUiPrefs();
+    let state = {
+      activeTab: uiPrefs.activeTab || 'standings',
+      activeDay: uiPrefs.activeDay || 1,
+      modDay: uiPrefs.modDay || 1,
+      showAllDaily: Boolean(uiPrefs.showAllDaily),
+      showAllOverall: Boolean(uiPrefs.showAllOverall),
+      dailySearch: '',
+      overallSearch: '',
+      soundEnabled: uiPrefs.soundEnabled !== false,
+      registrationOpen: DEFAULT_TOURNAMENT_DATA.registrationOpen,
+      decayFactor: DEFAULT_TOURNAMENT_DATA.decayFactor,
+      prizePool: [...DEFAULT_TOURNAMENT_DATA.prizePool],
+      participants: [],
+      days: structuredClone(DEFAULT_TOURNAMENT_DATA.days),
+    };
+
     let modUnlocked = false;
+    let currentModEmail = '';
     let wheelAngle = 0;
     let isSpinning = false;
     let lastWinner = null;
     let audioCtx = null;
     let parsedImportPreview = [];
+    let tournamentDocExists = false;
 
     // =========================================================================
-    // PERSISTENCJA I NARZĘDZIA
+    // SYNCHRONIZACJA Z FIRESTORE (ZAPIS PRZEZ MODERATORA)
     // =========================================================================
-    function loadState() {
+    function setSyncBadge(status, label) {
+      const badge = document.getElementById('liveSyncBadge');
+      if (!badge) return;
+      const styles = {
+        live: 'bg-emerald-950/80 border-emerald-400/50 text-emerald-200',
+        warn: 'bg-amber-950/80 border-amber-400/50 text-amber-200',
+        error: 'bg-rose-950/80 border-rose-400/50 text-rose-200',
+      }[status] || 'bg-slate-900/80 border-slate-600 text-slate-300';
+      const dot = status === 'live' ? 'bg-emerald-400' : status === 'error' ? 'bg-rose-400' : 'bg-amber-400';
+      badge.className = `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${styles}`;
+      badge.innerHTML = `<span class="h-2 w-2 rounded-full ${dot}"></span>${escapeHtml(label)}`;
+    }
+
+    async function saveTournamentToFirestore() {
+      if (!modUnlocked) {
+        showToast('Brak uprawnień moderatora do zapisu w bazie.', 'error');
+        return false;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          days: {
-            ...structuredClone(DEFAULT_STATE.days),
-            ...(parsed.days || {}),
+        await setDoc(
+          tournamentDocRef,
+          {
+            registrationOpen: Boolean(state.registrationOpen),
+            decayFactor: Number(state.decayFactor) || 0.5,
+            prizePool: Array.isArray(state.prizePool) ? state.prizePool : [],
+            days: {
+              1: state.days[1] || [],
+              2: state.days[2] || [],
+              3: state.days[3] || [],
+            },
+            updatedAt: serverTimestamp(),
           },
-        };
+          { merge: true }
+        );
+        return true;
       } catch (err) {
-        console.error('Błąd odczytu localStorage:', err);
-        return structuredClone(DEFAULT_STATE);
+        console.error('Błąd zapisu tournament/main:', err);
+        showToast('Nie udało się zapisać zmian w Firestore: ' + (err.message || err.code), 'error');
+        return false;
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.error('Błąd zapisu localStorage:', err);
-      }
+    function startRealtimeListeners() {
+      onSnapshot(
+        tournamentDocRef,
+        (snap) => {
+          tournamentDocExists = snap.exists();
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (typeof data.registrationOpen === 'boolean') state.registrationOpen = data.registrationOpen;
+            if (data.decayFactor !== undefined) state.decayFactor = Number(data.decayFactor) || 0.5;
+            if (Array.isArray(data.prizePool)) state.prizePool = data.prizePool;
+            if (data.days) {
+              state.days = {
+                1: Array.isArray(data.days[1] || data.days['1']) ? (data.days[1] || data.days['1']) : [],
+                2: Array.isArray(data.days[2] || data.days['2']) ? (data.days[2] || data.days['2']) : [],
+                3: Array.isArray(data.days[3] || data.days['3']) ? (data.days[3] || data.days['3']) : [],
+              };
+            }
+          }
+          setSyncBadge('live', 'Live: Firestore');
+          renderAll();
+        },
+        (err) => {
+          console.error('Błąd onSnapshot tournament/main:', err);
+          setSyncBadge('error', 'Błąd połączenia z bazą');
+          showToast('Błąd odczytu danych turnieju z Firestore.', 'error');
+        }
+      );
+
+      onSnapshot(
+        participantsColRef,
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            list.push({
+              id: docSnap.id,
+              nick: d.nick || '',
+              platform: d.platform || 'YouTube',
+              wins: Number(d.wins) || 0,
+              createdAt: d.createdAt || null,
+            });
+          });
+          list.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            if (ta !== tb) return ta - tb;
+            return a.nick.localeCompare(b.nick, 'pl');
+          });
+          state.participants = list;
+          renderWheelSection();
+          renderModPanel();
+        },
+        (err) => {
+          console.error('Błąd onSnapshot participants:', err);
+          showToast('Błąd odczytu listy uczestników z Firestore.', 'error');
+        }
+      );
     }
 
     function normalizeNick(nick) {
@@ -835,7 +986,7 @@
       el.className = `rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl backdrop-blur-md transition ${palette}`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3500);
     }
 
     // =========================================================================
@@ -1133,7 +1284,6 @@
     }
 
     function renderWheelSection() {
-      // Pula nagród
       document.getElementById('poolCount').textContent = state.prizePool.length;
       const poolUl = document.getElementById('prizePoolList');
       poolUl.innerHTML = state.prizePool.length
@@ -1145,7 +1295,6 @@
             .join('')
         : '<li class="text-xs text-slate-400">Pula nagród jest pusta. Dodaj coś w Panelu Moderatora.</li>';
 
-      // Select nagrody do losowania
       const select = document.getElementById('wheelPrizeSelect');
       const prev = select.value;
       select.innerHTML = state.prizePool.length
@@ -1155,7 +1304,6 @@
 
       document.getElementById('wheelDecayInfo').textContent = 'Losowanie z aktywnym balansem wygranych • równe pola na kole';
 
-      // Uczestnicy bez pokazywania procentów szans
       document.getElementById('participantsCount').textContent = state.participants.length;
       const partDiv = document.getElementById('participantsList');
       partDiv.innerHTML = state.participants.length
@@ -1180,6 +1328,8 @@
       document.getElementById('modDashboard').classList.toggle('hidden', !modUnlocked);
       if (!modUnlocked) return;
 
+      document.getElementById('modUserBadge').textContent = currentModEmail ? `(${currentModEmail})` : '';
+
       const decayRange = document.getElementById('modDecayRange');
       decayRange.value = String(state.decayFactor);
       document.getElementById('modDecayValue').textContent = Number(state.decayFactor).toFixed(2);
@@ -1193,7 +1343,6 @@
         toggleBtn.textContent = 'Zapisy: ZAMKNIĘTE (kliknij aby otworzyć)';
       }
 
-      // Nagrody w modzie
       const modPrizeList = document.getElementById('modPrizeList');
       modPrizeList.innerHTML = state.prizePool
         .map(
@@ -1205,8 +1354,6 @@
         )
         .join('');
 
-      // Gracze w modzie
-      // Gracze w modzie (tylko dla moderatora: liczba wygranych)
       const modPlayersList = document.getElementById('modPlayersList');
       modPlayersList.innerHTML = state.participants
         .map(
@@ -1218,7 +1365,6 @@
         )
         .join('');
 
-      // Przełącznik dnia w modzie
       document.querySelectorAll('.mod-day-btn').forEach((btn) => {
         const active = Number(btn.dataset.modDay) === Number(state.modDay);
         btn.className = active
@@ -1226,7 +1372,6 @@
           : 'mod-day-btn rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 cursor-pointer';
       });
 
-      // Tabela edycji dnia
       const body = document.getElementById('modResultsBody');
       const rows = state.days[state.modDay] || [];
       body.innerHTML = rows
@@ -1252,7 +1397,7 @@
     }
 
     // =========================================================================
-    // CANVAS KOŁO FORTUNY (RÓWNE WYCINKI WIZUALNE, BEZ PROCENTÓW)
+    // CANVAS KOŁO FORTUNY
     // =========================================================================
     function drawWheel() {
       const canvas = document.getElementById('wheelCanvas');
@@ -1312,14 +1457,12 @@
         }
       });
 
-      // Zewnętrzny złoty pierścień
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.lineWidth = 6;
       ctx.strokeStyle = '#e5b84b';
       ctx.stroke();
 
-      // Środek koła
       ctx.beginPath();
       ctx.arc(cx, cy, 28, 0, Math.PI * 2);
       ctx.fillStyle = '#07111e';
@@ -1337,7 +1480,6 @@
       const prize = document.getElementById('wheelPrizeSelect').value || 'Nagroda z puli';
       const { weights, sum } = computeWheelWeights();
 
-      // Losowanie ważone wykładnicze (ukryte pod równymi wycinkami na kole)
       let r = Math.random() * sum;
       let targetIndex = 0;
       for (let i = 0; i < weights.length; i++) {
@@ -1348,7 +1490,6 @@
         }
       }
 
-      // Równe kąty wycinków na kole (dokładnie 2*PI / n)
       const sliceSpan = (Math.PI * 2) / state.participants.length;
       const targetCenter = targetIndex * sliceSpan + sliceSpan / 2;
 
@@ -1384,8 +1525,15 @@
         } else {
           isSpinning = false;
           const winner = state.participants[targetIndex];
-          winner.wins = (Number(winner.wins) || 0) + 1;
-          saveState();
+          const newWins = (Number(winner.wins) || 0) + 1;
+          winner.wins = newWins;
+
+          if (modUnlocked && winner.id) {
+            updateDoc(doc(db, 'participants', winner.id), { wins: newWins }).catch((err) => {
+              console.error('Błąd zapisu wygranej w Firestore:', err);
+              showToast('Wygrana nie zapisała się w bazie (sprawdź uprawnienia).', 'error');
+            });
+          }
 
           lastWinner = { nick: winner.nick, prize };
           playWinChime();
@@ -1405,6 +1553,41 @@
     }
 
     // =========================================================================
+    // AUTORYZACJA MODERATORA (FIREBASE AUTH)
+    // =========================================================================
+    onAuthStateChanged(auth, async (user) => {
+      const errEl = document.getElementById('modPinError');
+      if (!user) {
+        modUnlocked = false;
+        currentModEmail = '';
+        renderModPanel();
+        return;
+      }
+      try {
+        const modDoc = await getDoc(doc(db, 'moderators', user.uid));
+        if (modDoc.exists()) {
+          modUnlocked = true;
+          currentModEmail = user.email || '';
+          if (errEl) errEl.textContent = '';
+          if (!tournamentDocExists) {
+            await saveTournamentToFirestore();
+          }
+          renderModPanel();
+        } else {
+          modUnlocked = false;
+          currentModEmail = '';
+          if (errEl) errEl.textContent = 'To konto nie ma uprawnień moderatora (brak UID w kolekcji moderators).';
+          await signOut(auth);
+        }
+      } catch (err) {
+        console.error('Błąd weryfikacji moderatora:', err);
+        modUnlocked = false;
+        if (errEl) errEl.textContent = 'Błąd sprawdzania uprawnień: ' + (err.message || err.code);
+      }
+      renderModPanel();
+    });
+
+    // =========================================================================
     // ZDARZENIA
     // =========================================================================
     function closeWinnerModal() {
@@ -1414,11 +1597,10 @@
     }
 
     function bindEvents() {
-      // Przełączanie zakładek
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
-          saveState();
+          saveUiPrefs();
           renderTabs();
           if (state.activeTab === 'wheel') {
             renderWheelSection();
@@ -1431,108 +1613,116 @@
         });
       });
 
-      // Modal zwycięzcy Koła Fortuny
       document.getElementById('closeWinnerModalBtn').addEventListener('click', closeWinnerModal);
-      document.getElementById('removeWinnerBtn').addEventListener('click', () => {
+      document.getElementById('removeWinnerBtn').addEventListener('click', async () => {
         if (lastWinner && lastWinner.prize) {
+          if (!modUnlocked) {
+            showToast('Zaloguj się jako moderator, aby usuwać nagrody z puli.', 'error');
+            closeWinnerModal();
+            return;
+          }
           const idx = state.prizePool.indexOf(lastWinner.prize);
           if (idx !== -1) {
             state.prizePool.splice(idx, 1);
-            saveState();
-            renderWheelSection();
-            renderModPanel();
+            await saveTournamentToFirestore();
             showToast(`Usunięto nagrodę z puli: ${lastWinner.prize}`, 'info');
           }
         }
         closeWinnerModal();
       });
 
-      // Kręcenie Kołem Fortuny
       document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
 
-      // Odblokowanie / blokowanie Panelu Moderatora
-      document.getElementById('modUnlockForm').addEventListener('submit', (e) => {
+      // Logowanie moderatora przez Firebase Auth
+      document.getElementById('modUnlockForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const pinInput = document.getElementById('modPinInput');
+        const email = document.getElementById('modEmailInput').value.trim();
+        const password = document.getElementById('modPasswordInput').value;
         const errEl = document.getElementById('modPinError');
-        if (pinInput.value.trim() === MOD_PIN) {
-          modUnlocked = true;
-          pinInput.value = '';
-          errEl.textContent = '';
-          renderModPanel();
-          showToast('Odblokowano Panel Moderatora.', 'success');
-        } else {
-          errEl.textContent = 'Nieprawidłowy PIN moderatora.';
+        const btn = document.getElementById('modLoginBtn');
+        errEl.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Logowanie...';
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          document.getElementById('modPasswordInput').value = '';
+          showToast('Zalogowano do Panelu Moderatora.', 'success');
+        } catch (err) {
+          console.error('Błąd logowania:', err);
+          errEl.textContent = 'Błąd logowania: sprawdź e-mail i hasło.';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Zaloguj się';
         }
       });
 
-      document.getElementById('modLockBtn').addEventListener('click', () => {
-        modUnlocked = false;
-        renderModPanel();
-        showToast('Zablokowano Panel Moderatora.', 'info');
+      document.getElementById('modLockBtn').addEventListener('click', async () => {
+        await signOut(auth);
+        showToast('Wylogowano z Panelu Moderatora.', 'info');
       });
 
-      // Status zapisów (OTWARTE / ZAMKNIĘTE)
-      document.getElementById('modToggleRegBtn').addEventListener('click', () => {
+      document.getElementById('modToggleRegBtn').addEventListener('click', async () => {
         state.registrationOpen = !state.registrationOpen;
-        saveState();
-        renderHeaderStatus();
-        renderModPanel();
-        showToast(state.registrationOpen ? 'Otwarto zapisy do Koła Fortuny.' : 'Zamknięto zapisy do Koła Fortuny.', 'info');
+        const ok = await saveTournamentToFirestore();
+        if (ok) {
+          showToast(state.registrationOpen ? 'Otwarto zapisy do Koła Fortuny.' : 'Zamknięto zapisy do Koła Fortuny.', 'info');
+        }
       });
 
-      // Dodawanie / usuwanie nagród z puli Koła
-      document.getElementById('modAddPrizeForm').addEventListener('submit', (e) => {
+      document.getElementById('modAddPrizeForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('modPrizeInput');
         const prize = input.value.trim();
         if (!prize) return;
         state.prizePool.push(prize);
         input.value = '';
-        saveState();
-        renderWheelSection();
-        renderModPanel();
-        showToast(`Dodano nagrodę: ${prize}`, 'success');
+        const ok = await saveTournamentToFirestore();
+        if (ok) showToast(`Dodano nagrodę: ${prize}`, 'success');
       });
 
-      document.getElementById('modPrizeList').addEventListener('click', (e) => {
+      document.getElementById('modPrizeList').addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-del-prize]');
         if (!btn) return;
         const idx = Number(btn.dataset.delPrize);
         state.prizePool.splice(idx, 1);
-        saveState();
-        renderWheelSection();
-        renderModPanel();
+        await saveTournamentToFirestore();
       });
 
-      // Usuwanie / czyszczenie uczestników Koła
-      document.getElementById('modPlayersList').addEventListener('click', (e) => {
+      document.getElementById('modPlayersList').addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-del-player]');
         if (!btn) return;
         const idx = Number(btn.dataset.delPlayer);
-        state.participants.splice(idx, 1);
-        saveState();
-        renderWheelSection();
-        renderModPanel();
+        const target = state.participants[idx];
+        if (!target || !target.id) return;
+        try {
+          await deleteDoc(doc(db, 'participants', target.id));
+        } catch (err) {
+          showToast('Nie udało się usunąć gracza: ' + (err.message || err.code), 'error');
+        }
       });
 
-      document.getElementById('modClearPlayersBtn').addEventListener('click', () => {
-        state.participants = [];
-        saveState();
-        renderWheelSection();
-        renderModPanel();
-        showToast('Wyczyszczono listę uczestników.', 'info');
+      document.getElementById('modClearPlayersBtn').addEventListener('click', async () => {
+        if (!modUnlocked) return;
+        try {
+          const batch = writeBatch(db);
+          state.participants.forEach((p) => {
+            if (p.id) batch.delete(doc(db, 'participants', p.id));
+          });
+          await batch.commit();
+          showToast('Wyczyszczono listę uczestników.', 'info');
+        } catch (err) {
+          showToast('Błąd czyszczenia uczestników.', 'error');
+        }
       });
 
-      // Przełącznik dnia w Panelu Moderatora
       document.querySelectorAll('.mod-day-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.modDay = Number(btn.dataset.modDay);
+          saveUiPrefs();
           renderModPanel();
         });
       });
 
-      // Eksport / Import JSON oraz przywrócenie danych demo
       document.getElementById('modExportJsonBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1550,20 +1740,15 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const imported = JSON.parse(String(reader.result || '{}'));
-            state = {
-              ...structuredClone(DEFAULT_STATE),
-              ...imported,
-              days: {
-                ...structuredClone(DEFAULT_STATE.days),
-                ...(imported.days || {}),
-              },
-            };
-            saveState();
-            renderAll();
-            showToast('Zaimportowano kopię JSON.', 'success');
+            if (typeof imported.registrationOpen === 'boolean') state.registrationOpen = imported.registrationOpen;
+            if (imported.decayFactor !== undefined) state.decayFactor = Number(imported.decayFactor) || 0.5;
+            if (Array.isArray(imported.prizePool)) state.prizePool = imported.prizePool;
+            if (imported.days) state.days = imported.days;
+            const ok = await saveTournamentToFirestore();
+            if (ok) showToast('Zaimportowano kopię JSON do Firestore.', 'success');
           } catch (_) {
             showToast('Nieprawidłowy plik JSON.', 'error');
           }
@@ -1572,27 +1757,27 @@
         reader.readAsText(file);
       });
 
-      document.getElementById('modResetDemoBtn').addEventListener('click', () => {
-        state = structuredClone(DEFAULT_STATE);
-        saveState();
-        renderAll();
-        showToast('Przywrócono domyślne dane demo.', 'info');
+      document.getElementById('modResetDemoBtn').addEventListener('click', async () => {
+        state.registrationOpen = DEFAULT_TOURNAMENT_DATA.registrationOpen;
+        state.decayFactor = DEFAULT_TOURNAMENT_DATA.decayFactor;
+        state.prizePool = [...DEFAULT_TOURNAMENT_DATA.prizePool];
+        state.days = structuredClone(DEFAULT_TOURNAMENT_DATA.days);
+        const ok = await saveTournamentToFirestore();
+        if (ok) showToast('Przywrócono domyślne dane demo w Firestore.', 'info');
       });
 
-      // Rozwijanie / zwijanie tabel TOP 20
       document.getElementById('toggleDailyExpandBtn').addEventListener('click', () => {
         state.showAllDaily = !state.showAllDaily;
-        saveState();
+        saveUiPrefs();
         renderDailyTable();
       });
 
       document.getElementById('toggleOverallExpandBtn').addEventListener('click', () => {
         state.showAllOverall = !state.showAllOverall;
-        saveState();
+        saveUiPrefs();
         renderOverallTable();
       });
 
-      // Wyszukiwarki
       document.getElementById('dailySearchInput').addEventListener('input', (e) => {
         state.dailySearch = e.target.value;
         renderDailyTable();
@@ -1603,31 +1788,27 @@
         renderOverallTable();
       });
 
-      // Przełącznik dni tabeli
       document.querySelectorAll('.day-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeDay = Number(btn.dataset.day);
-          saveState();
+          saveUiPrefs();
           renderDailyTable();
         });
       });
 
-      // Skok do edycji
       document.getElementById('jumpToModStandingsBtn').addEventListener('click', () => {
         state.activeTab = 'mod';
-        saveState();
+        saveUiPrefs();
         renderTabs();
         renderModPanel();
       });
 
-      // Dźwięk
       document.getElementById('toggleSoundBtn').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
-        saveState();
+        saveUiPrefs();
         renderHeaderStatus();
       });
 
-      // Tryb OBS
       document.getElementById('toggleObsBtn').addEventListener('click', () => {
         document.body.classList.add('obs-mode');
         document.getElementById('obsExitBar').classList.remove('hidden');
@@ -1641,7 +1822,6 @@
         drawWheel();
       });
 
-      // Kopiowanie linku zapisów
       document.getElementById('copyDrawLinkBtn').addEventListener('click', () => {
         const url = `${window.location.origin}${window.location.pathname}?kolo=zapisy`;
         const temp = document.createElement('input');
@@ -1657,8 +1837,8 @@
         temp.remove();
       });
 
-      // Rejestracja gracza z ochroną duplikatów
-      document.getElementById('registerForm').addEventListener('submit', (e) => {
+      // Rejestracja gracza bezpośrednio do Firestore
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const feedback = document.getElementById('registerFeedback');
         if (!state.registrationOpen) {
@@ -1677,7 +1857,7 @@
 
         const alreadySession = localStorage.getItem(SESSION_REG_KEY);
         if (alreadySession && alreadySession === norm) {
-          feedback.textContent = 'Ten przeglądarkowy zapis już dopisał ten nick.';
+          feedback.textContent = 'Ta przeglądarka już dopisała ten nick.';
           showToast('Duplikat zablokowany (sesja).', 'error');
           return;
         }
@@ -1689,58 +1869,79 @@
           return;
         }
 
-        state.participants.push({ nick, platform, wins: 0 });
-        localStorage.setItem(SESSION_REG_KEY, norm);
-        saveState();
-        input.value = '';
-        feedback.textContent = `Dopisano gracza ${nick} do losowania!`;
-        showToast(`Dopisano: ${nick}`, 'success');
-        renderWheelSection();
-        renderModPanel();
+        try {
+          await addDoc(participantsColRef, {
+            nick,
+            platform,
+            wins: 0,
+            createdAt: serverTimestamp(),
+          });
+          localStorage.setItem(SESSION_REG_KEY, norm);
+          input.value = '';
+          feedback.textContent = `Dopisano gracza ${nick} do losowania!`;
+          showToast(`Dopisano: ${nick}`, 'success');
+        } catch (err) {
+          console.error('Błąd zapisu gracza:', err);
+          feedback.textContent = 'Nie udało się zapisać. Spróbuj ponownie.';
+          showToast('Błąd zapisu w bazie: ' + (err.message || err.code), 'error');
+        }
       });
 
-      // Współczynnik wykładniczy
+      document.getElementById('modDecayRange').addEventListener('change', async (e) => {
+        state.decayFactor = Number(e.target.value) || 0.5;
+        document.getElementById('modDecayValue').textContent = state.decayFactor.toFixed(2);
+        await saveTournamentToFirestore();
+      });
       document.getElementById('modDecayRange').addEventListener('input', (e) => {
         state.decayFactor = Number(e.target.value) || 0.5;
         document.getElementById('modDecayValue').textContent = state.decayFactor.toFixed(2);
-        saveState();
-        renderWheelSection();
-        renderModPanel();
       });
 
-      document.getElementById('modResetWinsBtn').addEventListener('click', () => {
-        state.participants.forEach((p) => {
-          p.wins = 0;
-        });
-        saveState();
-        renderWheelSection();
-        renderModPanel();
-        showToast('Zresetowano licznik wygranych (wins).', 'info');
+      document.getElementById('modResetWinsBtn').addEventListener('click', async () => {
+        if (!modUnlocked) return;
+        try {
+          const batch = writeBatch(db);
+          state.participants.forEach((p) => {
+            if (p.id) batch.update(doc(db, 'participants', p.id), { wins: 0 });
+          });
+          await batch.commit();
+          showToast('Zresetowano licznik wygranych (wins).', 'info');
+        } catch (err) {
+          showToast('Błąd resetowania wygranych.', 'error');
+        }
       });
 
-      // Szybki import nicków do koła
-      document.getElementById('modImportNicksBtn').addEventListener('click', () => {
+      document.getElementById('modImportNicksBtn').addEventListener('click', async () => {
         const raw = document.getElementById('modBulkNicksTextarea').value || '';
         const tokens = raw
           .split(/[\r\n,]+/)
           .map((t) => t.trim())
           .filter(Boolean);
         let added = 0;
-        tokens.forEach((nick) => {
-          const norm = normalizeNick(nick);
-          if (norm && !state.participants.some((p) => normalizeNick(p.nick) === norm)) {
-            state.participants.push({ nick, platform: 'Import', wins: 0 });
-            added += 1;
-          }
-        });
-        saveState();
-        renderWheelSection();
-        renderModPanel();
-        showToast(`Zaimportowano ${added} nowych nicków do koła.`, 'success');
+        try {
+          const batch = writeBatch(db);
+          tokens.forEach((nick) => {
+            const norm = normalizeNick(nick);
+            if (norm && nick.length >= 2 && nick.length <= 28 && !state.participants.some((p) => normalizeNick(p.nick) === norm)) {
+              const newRef = doc(participantsColRef);
+              batch.set(newRef, {
+                nick,
+                platform: 'Import',
+                wins: 0,
+                createdAt: serverTimestamp(),
+              });
+              added += 1;
+            }
+          });
+          if (added > 0) await batch.commit();
+          document.getElementById('modBulkNicksTextarea').value = '';
+          showToast(`Zaimportowano ${added} nowych nicków do koła.`, 'success');
+        } catch (err) {
+          showToast('Błąd importu nicków.', 'error');
+        }
       });
 
-      // Ręczne dodawanie / aktualizacja pozycji
-      document.getElementById('modManualRowForm').addEventListener('submit', (e) => {
+      document.getElementById('modManualRowForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const day = Number(document.getElementById('modManualDay').value) || 1;
         const nick = document.getElementById('modManualNick').value.trim();
@@ -1752,20 +1953,15 @@
         const existingIdx = state.days[day].findIndex((r) => normalizeNick(r.nick) === normalizeNick(nick));
         if (existingIdx >= 0) {
           state.days[day][existingIdx] = { nick, extraPoints, trophies };
-          showToast(`Zaktualizowano ${nick} w Dniu ${day}.`, 'success');
         } else {
           state.days[day].push({ nick, extraPoints, trophies });
-          showToast(`Dodano ${nick} do Dnia ${day}.`, 'success');
         }
-        saveState();
         state.activeDay = day;
         state.modDay = day;
-        renderDailyTable();
-        renderOverallTable();
-        renderModPanel();
+        const ok = await saveTournamentToFirestore();
+        if (ok) showToast(`Zapisano ${nick} w Dniu ${day}.`, 'success');
       });
 
-      // Testowy zestaw 50 graczy
       document.getElementById('modGenerate50Btn').addEventListener('click', () => {
         const lines = [];
         for (let i = 1; i <= 50; i++) {
@@ -1777,7 +1973,6 @@
         showToast('Wstawiono testowy zestaw 50 graczy.', 'info');
       });
 
-      // Podgląd importu
       document.getElementById('modPreviewImportBtn').addEventListener('click', () => {
         const raw = document.getElementById('modImportTextarea').value;
         parsedImportPreview = parseImportLines(raw);
@@ -1796,8 +1991,7 @@
           (parsedImportPreview.length > 15 ? `<div class="text-slate-400 mt-1">...i jeszcze ${parsedImportPreview.length - 15} pozycji</div>` : '');
       });
 
-      // Zatwierdzenie importu
-      document.getElementById('modApplyImportBtn').addEventListener('click', () => {
+      document.getElementById('modApplyImportBtn').addEventListener('click', async () => {
         const raw = document.getElementById('modImportTextarea').value;
         const items = parseImportLines(raw);
         if (!items.length) {
@@ -1812,27 +2006,21 @@
         } else {
           state.days[day] = [...(state.days[day] || []), ...items];
         }
-        saveState();
         state.activeDay = day;
         state.modDay = day;
-        renderDailyTable();
-        renderOverallTable();
-        renderModPanel();
-        showToast(`Zaimportowano ${items.length} pozycji do Dnia ${day} (${mode === 'replace' ? 'nadpisano' : 'dopisano'}).`, 'success');
+        const ok = await saveTournamentToFirestore();
+        if (ok) showToast(`Zaimportowano ${items.length} pozycji do Dnia ${day} (${mode === 'replace' ? 'nadpisano' : 'dopisano'}).`, 'success');
       });
 
-      document.getElementById('modResultsBody').addEventListener('click', (e) => {
+      document.getElementById('modResultsBody').addEventListener('click', async (e) => {
         const btn = e.target.closest('[data-del-day-row]');
         if (!btn) return;
         const idx = Number(btn.dataset.delDayRow);
         state.days[state.modDay].splice(idx, 1);
-        saveState();
-        renderDailyTable();
-        renderOverallTable();
-        renderModPanel();
+        await saveTournamentToFirestore();
       });
 
-      document.getElementById('modSaveDayBtn').addEventListener('click', () => {
+      document.getElementById('modSaveDayBtn').addEventListener('click', async () => {
         const dayRows = state.days[state.modDay] || [];
         dayRows.forEach((row, i) => {
           const nickEl = document.querySelector(`[data-edit-nick="${i}"]`);
@@ -1842,31 +2030,41 @@
           if (extraEl) row.extraPoints = Number(extraEl.value) || 0;
           if (trEl) row.trophies = Math.max(0, Number(trEl.value) || 0);
         });
-        saveState();
-        renderDailyTable();
-        renderOverallTable();
-        showToast(`Zapisano wyniki dla Dnia ${state.modDay} i przeliczono generalkę!`, 'success');
+        const ok = await saveTournamentToFirestore();
+        if (ok) showToast(`Zapisano wyniki dla Dnia ${state.modDay} i przeliczono generalkę!`, 'success');
       });
 
-      document.getElementById('modAddSamplePlayerBtn').addEventListener('click', () => {
+      document.getElementById('modAddSamplePlayerBtn').addEventListener('click', async () => {
         const pool = ['ŚledźNaLodzie', 'MorszczukPL', 'BalsaMaster', 'KijWTrzcinie', 'SumowyDoktor'];
         const pick = pool[Math.floor(Math.random() * pool.length)] + '_' + Math.floor(10 + Math.random() * 89);
-        state.participants.push({ nick: pick, platform: 'Test', wins: 0 });
-        saveState();
-        renderWheelSection();
-        renderModPanel();
+        try {
+          await addDoc(participantsColRef, {
+            nick: pick,
+            platform: 'Test',
+            wins: 0,
+            createdAt: serverTimestamp(),
+          });
+        } catch (err) {
+          showToast('Błąd dodawania gracza.', 'error');
+        }
       });
 
-      document.getElementById('modAddPlayerForm').addEventListener('submit', (e) => {
+      document.getElementById('modAddPlayerForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('modPlayerInput');
         const val = input.value.trim();
         if (!val) return;
-        state.participants.push({ nick: val, platform: 'Mod', wins: 0 });
-        saveState();
-        input.value = '';
-        renderWheelSection();
-        renderModPanel();
+        try {
+          await addDoc(participantsColRef, {
+            nick: val,
+            platform: 'Mod',
+            wins: 0,
+            createdAt: serverTimestamp(),
+          });
+          input.value = '';
+        } catch (err) {
+          showToast('Błąd dodawania gracza.', 'error');
+        }
       });
 
       window.addEventListener('resize', () => {
@@ -1890,6 +2088,7 @@
     initSnow();
     bindEvents();
     renderAll();
+    startRealtimeListeners();
   </script>
 </body>
 </html>
