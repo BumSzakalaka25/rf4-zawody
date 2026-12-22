@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wielkie Zawody Świąteczne RF4 — BumSzakalaka &amp; Borzynek</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#07111e',
+            navycard: '#0d1d33',
+            pine: '#0f3328',
+            crimson: '#7f1d2d',
+            gold: '#e5b84b',
+            goldlight: '#fde68a',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-midnight: #07111e;
+      --bg-card: #0d1d33;
+      --pine: #0f3328;
+      --crimson: #7f1d2d;
+      --gold: #e5b84b;
+      --gold-soft: rgba(229, 184, 75, 0.25);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(15, 51, 40, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(127, 29, 45, 0.35) 0%, transparent 45%),
+        linear-gradient(180deg, #060e19 0%, #091627 55%, #060d17 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .gold-border {
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      box-shadow: 0 12px 35px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(253, 230, 138, 0.16);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 28px rgba(229, 184, 75, 0.22);
+    }
+
+    /* Delikatny animowany śnieg w tle */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translateY(-12px) translateX(0px);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      88% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(105vh) translateX(28px);
+        opacity: 0;
+      }
+    }
+
+    /* Tryb OBS / Fullscreen dla koła */
+    body.obs-mode .obs-hide {
+      display: none !important;
+    }
+
+    body.obs-mode {
+      background: transparent !important;
+    }
+
+    body.obs-mode .snow-layer {
+      display: none !important;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(229, 184, 75, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Warstwa śniegu -->
+  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <!-- Toast / powiadomienia -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+  <!-- Modal zwycięzcy Koła Fortuny -->
+  <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="relative w-full max-w-md rounded-2xl bg-gradient-to-b from-[#132944] to-[#091423] border-2 border-amber-400/70 p-6 text-center shadow-2xl">
+      <div class="mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-400/15 border border-amber-400/50 text-3xl">
+        🏆
+      </div>
+      <p class="text-xs uppercase tracking-[0.22em] text-amber-300 font-semibold">Wylosowano zwycięzcę!</p>
+      <h3 id="winnerNickDisplay" class="mt-2 text-3xl font-black text-white tracking-tight">—</h3>
+      <p class="mt-2 text-sm text-slate-300">Wygrywa nagrodę z puli:</p>
+      <div id="winnerPrizeDisplay" class="mt-2 rounded-xl bg-emerald-950/70 border border-emerald-500/40 px-4 py-3 text-base font-bold text-emerald-200">
+        —
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button id="removeWinnerBtn" type="button" class="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 text-sm transition cursor-pointer">
+          Usuń nagrodę z puli
+        </button>
+        <button id="closeWinnerModalBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold px-4 py-2.5 text-sm border border-slate-600 transition cursor-pointer">
+          Zamknij
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Główny kontener -->
+  <div class="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Nagłówek -->
+    <header class="obs-hide rounded-2xl gold-border bg-gradient-to-r from-[#0e223b] via-[#102d29] to-[#2a111a] p-4 sm:p-6 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-900/70 border border-rose-400/40 px-3 py-1 text-xs font-bold uppercase tracking-wider text-rose-100">
+              🎄 25–27 Grudnia • 19:00 / 19:30–21:00
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-400/50 px-3 py-1 text-xs font-bold text-amber-200">
+              🛡️ Do nagród dorzuciła się Polska Administracja RF4.pl
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            Wielkie Zawody Świąteczne <span class="text-amber-300">RF4</span>
+          </h1>
+          <p class="mt-1 text-sm sm:text-base text-slate-300">
+            Gospodarze: <strong class="text-amber-200">BumSzakalaka</strong> &amp; <strong class="text-amber-200">Borzynek</strong> • 1,5 godziny na dzień/etap • Sugerowany min. 22 lvl
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="regStatusBadge" class="inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider border">
+            <span class="h-2.5 w-2.5 rounded-full bg-current animate-pulse"></span>
+            <span id="regStatusText">Zapisy: OTWARTE</span>
+          </div>
+          <button id="toggleSoundBtn" type="button" class="rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-amber-400/35 px-3.5 py-2 text-xs font-semibold text-amber-200 transition cursor-pointer">
+            🔊 Dźwięk: WŁ
+          </button>
+          <button id="toggleObsBtn" type="button" class="rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-400/40 px-3.5 py-2 text-xs font-semibold text-emerald-100 transition cursor-pointer">
+            🎬 Tryb OBS
+          </button>
+        </div>
+      </div>
+
+      <!-- Nawigacja zakładek -->
+<!-- Przyciski kanałów YT / Twitch / Discord -->
+<div class="mt-4 flex flex-wrap items-center gap-2.5">
+  <a href="https://www.youtube.com/@bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="inline-flex items-center gap-2 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-red-300/40 shadow-md transition">
+    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    <span>YouTube</span>
+  </a>
+  <a href="https://www.twitch.tv/bumszakalaka25" target="_blank" rel="noopener noreferrer" aria-label="Twitch" class="inline-flex items-center gap-2 rounded-xl bg-purple-700/90 hover:bg-purple-600 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-purple-300/40 shadow-md transition">
+    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+    <span>Twitch</span>
+  </a>
+  <a href="https://discord.gg/zZK84s58q" target="_blank" rel="noopener noreferrer" aria-label="Discord" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold px-4 py-2 text-xs sm:text-sm border border-indigo-300/40 shadow-md transition">
+    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+    <span>Discord</span>
+  </a>
+</div>      
+<nav aria-label="Nawigacja zawodów" class="mt-5 flex flex-wrap gap-2">
+        <button data-tab="standings" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
+          📊 Tabele i Klasyfikacja
+        </button>
+        <button data-tab="wheel" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
+          🎡 Koło Fortuny (Zapisy)
+        </button>
+        <button data-tab="prizes" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
+          🎁 Nagrody
+        </button>
+        <button data-tab="rules" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
+          📜 Regulamin
+        </button>
+        <button data-tab="mod" class="tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer">
+          🛠️ Panel Moderatora
+        </button>
+      </nav>
+    </header>
+
+    <!-- Przycisk wyjścia z trybu OBS -->
+    <div id="obsExitBar" class="hidden mb-3 flex items-center justify-between rounded-xl bg-slate-950/90 border border-amber-400/50 px-4 py-2">
+      <span class="text-xs font-bold text-amber-300">🎬 Tryb OBS / Browser Source — Koło Fortuny</span>
+      <button id="exitObsBtn" type="button" class="rounded-lg bg-amber-500 text-slate-950 font-bold px-3 py-1 text-xs cursor-pointer">
+        Wyjdź z trybu OBS
+      </button>
+    </div>
+
+    <!-- ZAKŁADKA 1: TABELE I KLASYFIKACJA -->
+    <section id="tab-standings" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Tabela dzienna -->
+        <div class="lg:col-span-2 rounded-2xl gold-border bg-navycard/90 p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">Wyniki dzienne (domyślnie TOP 20)</h2>
+              <p class="text-xs text-slate-400">Punkty za miejsce (TOP 10: 83–11) + premia +9 pkt za trofkę + punkty dodatkowe z importu</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="daySwitcher">
+              <input id="dailySearchInput" type="search" placeholder="Szukaj nicku..." class="rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-1.5 text-xs text-white focus:outline-none w-36 sm:w-44" />
+              <button data-day="1" class="day-btn rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer">Dzień 1 (25.12)</button>
+              <button data-day="2" class="day-btn rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer">Dzień 2 (26.12)</button>
+              <button data-day="3" class="day-btn rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer">Dzień 3 (27.12)</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-amber-400/25 text-amber-200/90 text-xs uppercase tracking-wider">
+                  <th class="py-2.5 px-2.5">#</th>
+                  <th class="py-2.5 px-2.5">Gracz (RF4)</th>
+                  <th class="py-2.5 px-2.5 text-right">Za msc.</th>
+                  <th class="py-2.5 px-2.5 text-right">Trofki</th>
+                  <th class="py-2.5 px-2.5 text-right">Bonus</th>
+                  <th class="py-2.5 px-2.5 text-right">Razem</th>
+                </tr>
+              </thead>
+              <tbody id="dailyTableBody" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span id="dailyCountMeta" class="text-xs text-slate-400"></span>
+            <button id="toggleDailyExpandBtn" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 px-4 py-2 text-xs font-bold text-amber-200 transition cursor-pointer">
+              Pokaż całą tabelę
+            </button>
+          </div>
+        </div>
+
+        <!-- Punktacja i dogrywki -->
+        <div class="rounded-2xl gold-border bg-gradient-to-b from-[#102d29]/90 to-[#0d1d33]/95 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-amber-300 flex items-center gap-2">
+              <span>⚡</span> Szybki podgląd punktacji
+            </h3>
+            <p class="mt-1.5 text-xs text-slate-300 leading-relaxed">
+              Punkty z 3 etapów sumują się do klasyfikacji ogólnej. Każda trofka na czacie zawodów to <strong class="text-amber-200">+9 pkt</strong>.
+            </p>
+            <div class="mt-3 grid grid-cols-5 gap-1.5 text-center text-xs">
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/25 p-1.5"><div class="text-slate-400">1.</div><div class="font-bold text-amber-300">83</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/25 p-1.5"><div class="text-slate-400">2.</div><div class="font-bold text-amber-300">73</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/25 p-1.5"><div class="text-slate-400">3.</div><div class="font-bold text-amber-300">61</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/25 p-1.5"><div class="text-slate-400">4.</div><div class="font-bold text-amber-300">53</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/25 p-1.5"><div class="text-slate-400">5.</div><div class="font-bold text-amber-300">43</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/20 p-1.5"><div class="text-slate-400">6.</div><div class="font-bold text-slate-200">37</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/20 p-1.5"><div class="text-slate-400">7.</div><div class="font-bold text-slate-200">31</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/20 p-1.5"><div class="text-slate-400">8.</div><div class="font-bold text-slate-200">23</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/20 p-1.5"><div class="text-slate-400">9.</div><div class="font-bold text-slate-200">17</div></div>
+              <div class="rounded-lg bg-slate-900/75 border border-amber-400/20 p-1.5"><div class="text-slate-400">10.</div><div class="font-bold text-slate-200">11</div></div>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-xl bg-rose-950/60 border border-rose-400/35 p-3 text-xs text-rose-100 space-y-1">
+            <div class="font-bold text-amber-300">Rozstrzyganie remisów:</div>
+            <p>1. Większa liczba zwycięstw / wyższych miejsc w etapach.</p>
+            <p>2. Wyższe miejsce w 1. etapie (25.12).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Klasyfikacja ogólna -->
+      <div class="rounded-2xl gold-border bg-navycard/95 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-amber-300">🏆 Klasyfikacja Ogólna (TOP 10 nagradzane • widok TOP 20)</h2>
+            <p class="text-xs text-slate-400">Przeliczana automatycznie z 3 dni + bonus +9 pkt za trofki (obsługa 50+ graczy)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="overallSearchInput" type="search" placeholder="Szukaj gracza..." class="rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-1.5 text-xs text-white focus:outline-none w-40 sm:w-48" />
+            <button id="jumpToModStandingsBtn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/35 px-3 py-1.5 text-xs font-semibold text-amber-200 cursor-pointer">
+              Import / Edycja w Panelu Mod. →
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-amber-400/30 text-amber-200 text-xs uppercase tracking-wider">
+                <th class="py-3 px-3">Poz.</th>
+                <th class="py-3 px-3">Gracz</th>
+                <th class="py-3 px-3 text-center">D1</th>
+                <th class="py-3 px-3 text-center">D2</th>
+                <th class="py-3 px-3 text-center">D3</th>
+                <th class="py-3 px-3 text-center">Trofki</th>
+                <th class="py-3 px-3 text-right">Suma pkt</th>
+                <th class="py-3 px-3">Nagroda główna</th>
+              </tr>
+            </thead>
+            <tbody id="overallTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span id="overallCountMeta" class="text-xs text-slate-400"></span>
+          <button id="toggleOverallExpandBtn" type="button" class="rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 px-4 py-2 text-xs font-bold text-amber-200 transition cursor-pointer">
+            Pokaż całą tabelę
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 2: KOŁO FORTUNY I ZAPISY -->
+    <section id="tab-wheel" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Koło Fortuny -->
+        <div class="xl:col-span-7 rounded-2xl gold-border bg-navycard/95 p-4 sm:p-6 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-amber-300">🎡 Koło Fortuny — Losowanie Uczestników</h2>
+              <p class="text-xs text-slate-400">Aktywni uczestnicy zapisani przez link z czatu YT / Twitch</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="copyDrawLinkBtn" type="button" class="rounded-lg bg-emerald-900/75 hover:bg-emerald-800 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-100 cursor-pointer">
+                🔗 Kopiuj link zapisów
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full max-w-[440px] aspect-square flex items-center justify-center my-2">
+            <!-- Wskaźnik -->
+            <div class="absolute -top-3 z-20 flex flex-col items-center drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
+              <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[34px] border-t-amber-400"></div>
+            </div>
+            <canvas id="wheelCanvas" class="w-full h-full rounded-full gold-glow"></canvas>
+          </div>
+
+          <div class="mt-4 w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="wheelPrizeSelect" class="block text-xs font-semibold text-amber-200 mb-1">Losowana nagroda z puli</label>
+              <select id="wheelPrizeSelect" class="w-full rounded-xl bg-slate-950 border border-amber-400/40 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-300"></select>
+            </div>
+            <div class="flex items-end">
+              <button id="spinWheelBtn" type="button" class="w-full rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:brightness-105 text-slate-950 font-black py-2.5 px-5 text-sm uppercase tracking-wider shadow-lg transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                🎯 Zakręć Kołem!
+              </button>
+            </div>
+          </div>
+
+          <div id="lastWinnerBanner" class="mt-4 w-full max-w-md rounded-xl bg-emerald-950/60 border border-emerald-500/35 px-4 py-2.5 text-xs text-emerald-100 text-center">
+            Brak jeszcze losowania w tej sesji.
+          </div>
+          <div id="wheelDecayInfo" class="mt-2 w-full max-w-md text-[11px] text-amber-200/85 text-center">
+            Losowanie uczestników z puli Koła Fortuny (równe wycinki na kole)
+          </div>
+        </div>
+
+        <!-- Zapisy + Pula nagród -->
+        <div class="xl:col-span-5 space-y-5">
+          <!-- Formularz zapisów (symulacja linku z czatu) -->
+          <div class="rounded-2xl gold-border bg-gradient-to-b from-[#102d29]/90 to-[#0d1d33]/95 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-lg font-extrabold text-white">✍️ Zapisz się do losowania</h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">Link z czatu</span>
+            </div>
+            <p class="text-xs text-slate-300 mb-3">
+              Wpisz swój nick z RF4 / czatu, aby trafić do aktualnej puli Koła Fortuny.
+            </p>
+
+            <form id="registerForm" class="space-y-3">
+              <div>
+                <label for="playerNickInput" class="block text-xs font-semibold text-amber-200 mb-1">Nick w grze / na czacie</label>
+                <input id="playerNickInput" type="text" maxlength="28" required placeholder="np. SzczupakSnajper" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 px-3.5 py-2.5 text-sm text-white focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="playerPlatformSelect" class="block text-xs font-semibold text-amber-200 mb-1">Platforma</label>
+                  <select id="playerPlatformSelect" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 px-3 py-2.5 text-sm text-white focus:outline-none">
+                    <option value="YouTube">YouTube</option>
+                    <option value="Twitch">Twitch</option>
+                    <option value="Discord">Discord</option>
+                  </select>
+                </div>
+                <div class="flex items-end">
+                  <button id="registerSubmitBtn" type="submit" class="w-full rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold py-2.5 px-4 text-sm border border-rose-400/40 transition cursor-pointer">
+                    Dopisz mnie
+                  </button>
+                </div>
+              </div>
+              <p id="registerFeedback" class="text-xs min-h-[1rem] text-amber-200"></p>
+            </form>
+          </div>
+
+          <!-- Lista nagród w puli -->
+          <div class="rounded-2xl gold-border bg-navycard/95 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-amber-300">🎁 Aktualna pula nagród (<span id="poolCount">0</span>)</h3>
+              <span class="text-[11px] text-slate-400">Edycja w Panelu Mod.</span>
+            </div>
+            <ul id="prizePoolList" class="space-y-2 max-h-52 overflow-y-auto custom-scroll pr-1 text-sm"></ul>
+          </div>
+
+          <!-- Lista zapisanych graczy -->
+          <div class="rounded-2xl gold-border bg-navycard/95 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-extrabold text-emerald-300">👥 Zapisani gracze (<span id="participantsCount">0</span>)</h3>
+              <span class="text-[11px] text-slate-400">Uczestnicy losowania</span>
+            </div>
+            <div id="participantsList" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 3: NAGRODY -->
+    <section id="tab-prizes" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl gold-border bg-gradient-to-r from-[#102d29]/95 via-[#0d1d33]/95 to-[#2b121b]/95 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 px-3 py-1 text-xs font-extrabold text-amber-200">
+            🛡️ Sponsor / Wsparcie: Polska Administracja RF4.pl
+          </span>
+          <h2 class="mt-2 text-xl sm:text-2xl font-black text-white">Pula nagród — Wielkie Zawody Świąteczne RF4</h2>
+        </div>
+        <div class="rounded-xl bg-emerald-950/80 border border-emerald-400/40 px-4 py-2.5 text-xs font-bold text-emerald-200">
+          🏅 Wyróżnienie: Nagroda dla najlepszego Low Levela
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="rounded-2xl gold-border bg-navycard/95 p-5 sm:p-6">
+          <h3 class="text-xl font-extrabold text-amber-300 mb-2">🏆 Klasyfikacja Ogólna TOP 10</h3>
+          <p class="text-xs text-slate-400 mb-4">Każdy z TOP 10 głównych zwycięzców otrzymuje również bilet 5h na morze.</p>
+          <ul id="mainPrizesList" class="space-y-2 text-sm"></ul>
+        </div>
+        <div class="rounded-2xl gold-border bg-gradient-to-b from-[#102d29]/90 to-[#0d1d33]/95 p-5 sm:p-6 space-y-4">
+          <h3 class="text-xl font-extrabold text-emerald-300">🎁 Nagrody dzienne (każdy etap — TOP 10)</h3>
+          <ul class="space-y-2 text-sm text-slate-200">
+            <li class="rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5"><strong class="text-amber-300">1. miejsce:</strong> 7 dni premium + krzesełko premium</li>
+            <li class="rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5"><strong class="text-amber-300">2. miejsce:</strong> 3 dni premium + zestaw ręcznie robionych walkerów i popperów</li>
+            <li class="rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5"><strong class="text-amber-300">3. miejsce:</strong> 3 dni premium + zestaw jerków ręcznie robionych</li>
+            <li class="rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5"><strong class="text-amber-300">4.–7. miejsce:</strong> zestaw ciężarków gripp clay + zestaw balsa joined</li>
+            <li class="rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5"><strong class="text-amber-300">8.–10. miejsce:</strong> komplet waglerów pomor + obrotówki #1</li>
+          </ul>
+          <div class="rounded-xl bg-slate-950/75 border border-amber-400/25 p-3.5 text-xs text-slate-200 space-y-1.5">
+            <div class="font-bold text-amber-300">🎣 Wybór przynęt dla TOP 10 (po 50 szt., kto wyżej ten pierwszy):</div>
+            <p class="text-slate-300">Żaba, ikra, żywiec, mięso kraba, larwa majowego, larwa rohatyńca, kiełż, turkuć podjadek, pijawka, racicznica zmienna.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-emerald-950/60 border border-emerald-400/30 p-3 text-emerald-100">
+              <div class="font-bold text-emerald-300 mb-1">🎯 Losowanie &lt;30 lvl (Tunguska)</div>
+              Gracze poniżej 30 lvl spoza TOP 10 danego etapu biorą udział w losowaniu przynęt spinningowych (myszy, shady).
+            </div>
+            <div class="rounded-xl bg-amber-950/45 border border-amber-400/30 p-3 text-amber-100">
+              <div class="font-bold text-amber-300 mb-1">🎡 Pula Koła Fortuny</div>
+              Zeiman Bird 2, Beluga Narga 4000, Beluga Natora 4000, Rod Pod i inne.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 4: REGULAMIN -->
+    <section id="tab-rules" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl gold-border bg-navycard/95 p-5 sm:p-6 space-y-4">
+        <h2 class="text-xl font-extrabold text-amber-300">📜 Regulamin Wielkich Zawodów Świątecznych RF4</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-200">
+          <div class="rounded-xl bg-slate-900/75 border border-amber-400/20 p-4 space-y-2">
+            <h3 class="font-bold text-amber-200">🗓️ Harmonogram i wymagania</h3>
+            <p>• 25–27 grudnia (3 etapy, 1,5h na dzień/etap).</p>
+            <p>• Start streama: 19:00 | Zawody: 19:30–21:00.</p>
+            <p>• Sugerowany poziom: minimum 22 lvl.</p>
+            <p>• Brak przesuwania nagród.</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-amber-400/20 p-4 space-y-2">
+            <h3 class="font-bold text-emerald-300">📊 Punktacja i remisy</h3>
+            <p>• TOP 10 etapu: 83, 73, 61, 53, 43, 37, 31, 23, 17, 11 pkt.</p>
+            <p>• +9 pkt za każdą trofkę na czacie zawodów.</p>
+            <p>• Remis: decyduje większa liczba 1., 2. itd. miejsc, a następnie wyższe miejsce z 1. etapu.</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-amber-400/20 p-4 space-y-2">
+            <h3 class="font-bold text-amber-200">🤝 Przekazywanie i dorzucanie nagród</h3>
+            <p>• Dorzucając nagrodę — napisz, dla kogo ma być; inaczej trafia do puli Koła Fortuny.</p>
+            <p>• Jeśli nie chcesz przyjąć nagrody — wskaż konkretnie uczestnika, któremu ją przekazujesz.</p>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-amber-400/20 p-4 space-y-2">
+            <h3 class="font-bold text-rose-300">☕ Hasło i poczęstunek</h3>
+            <p>• Nawet bez udziału w zawodach możesz otrzymać mały poczęstunek (25 kawy i 25 herbaty), jeśli znasz hasło z zapowiedzi (np. „idzie zima”).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZAKŁADKA 5: PANEL MODERATORA -->
+    <section id="tab-mod" class="tab-panel hidden space-y-5">
+      <div id="modLockBox" class="mx-auto max-w-md rounded-2xl gold-border bg-navycard/95 p-6 text-center space-y-4">
+        <h2 class="text-xl font-extrabold text-amber-300">🔒 Panel Moderatora</h2>
+        <p class="text-xs text-slate-400">Wpisz PIN moderatora (domyślnie: <code class="text-amber-200">2026</code>), aby zarządzać wynikami i Kołem Fortuny.</p>
+        <form id="modUnlockForm" class="flex gap-2">
+          <input id="modPinInput" type="password" placeholder="PIN" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
+          <button type="submit" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-sm cursor-pointer">Odblokuj</button>
+        </form>
+        <p id="modPinError" class="text-xs text-rose-300 min-h-[1rem]"></p>
+      </div>
+
+      <!-- Odblokowany panel -->
+      <div id="modDashboard" class="hidden space-y-5">
+        <div class="rounded-2xl gold-border bg-navycard/95 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-xl font-extrabold text-amber-300">🛠️ Panel Moderatora</h2>
+            <button id="modToggleRegBtn" type="button" class="rounded-xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider border transition cursor-pointer"></button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="modResetWinsBtn" type="button" class="rounded-xl bg-amber-900/70 hover:bg-amber-800 border border-amber-400/40 px-3.5 py-2 text-xs font-bold text-amber-100 cursor-pointer">
+              Resetuj wygrane (wins)
+            </button>
+            <button id="modExportJsonBtn" type="button" class="rounded-xl bg-sky-900/75 hover:bg-sky-800 border border-sky-400/40 px-3.5 py-2 text-xs font-bold text-sky-100 cursor-pointer">
+              Eksport JSON
+            </button>
+            <button id="modImportJsonBtn" type="button" class="rounded-xl bg-emerald-900/75 hover:bg-emerald-800 border border-emerald-400/40 px-3.5 py-2 text-xs font-bold text-emerald-100 cursor-pointer">
+              Import JSON
+            </button>
+            <input id="modImportJsonFile" type="file" accept="application/json,.json" class="hidden" />
+            <button id="modResetDemoBtn" type="button" class="rounded-xl bg-rose-900/75 hover:bg-rose-800 border border-rose-400/40 px-3.5 py-2 text-xs font-bold text-rose-100 cursor-pointer">
+              ↺ Przywróć dane demo
+            </button>
+            <button id="modLockBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3.5 py-2 text-xs font-semibold text-slate-200 cursor-pointer">
+              Zablokuj
+            </button>
+          </div>
+        </div>
+
+        <!-- Ustawienia modelu wykładniczego Koła Fortuny -->
+        <div class="rounded-2xl gold-border bg-gradient-to-r from-[#102d29]/90 to-[#0d1d33]/95 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 class="text-base font-extrabold text-amber-300">⚖️ Model wykładniczy Koła Fortuny (anty-monopol)</h3>
+            <p class="text-xs text-slate-300">Waga uczestnika = <code class="text-amber-200">decay ^ wins</code>. Niższy współczynnik mocniej ogranicza kolejne wygrane tej samej osoby.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="modDecayRange" class="text-xs font-bold text-amber-200 whitespace-nowrap">Współczynnik: <span id="modDecayValue">0.50</span></label>
+            <input id="modDecayRange" type="range" min="0.3" max="0.9" step="0.05" value="0.5" class="w-36 accent-amber-400 cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Zarządzanie pulą nagród Koła -->
+          <div class="rounded-2xl gold-border bg-navycard/95 p-5 space-y-3">
+            <h3 class="text-base font-extrabold text-amber-300">🎡 Pula nagród Koła Fortuny</h3>
+            <form id="modAddPrizeForm" class="flex gap-2">
+              <input id="modPrizeInput" type="text" required placeholder="np. Beluga Narga 4000 / Zestaw przynęt" class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
+              <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 text-sm cursor-pointer">Dodaj</button>
+            </form>
+            <ul id="modPrizeList" class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll text-sm"></ul>
+          </div>
+
+          <!-- Zarządzanie uczestnikami + szybki import nicków -->
+          <div class="rounded-2xl gold-border bg-navycard/95 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-emerald-300">👥 Uczestnicy losowania</h3>
+              <div class="flex gap-1.5">
+                <button id="modAddSamplePlayerBtn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-200 cursor-pointer">+ Losowy nick</button>
+                <button id="modClearPlayersBtn" type="button" class="rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-500/40 px-2.5 py-1 text-xs font-semibold text-rose-200 cursor-pointer">Wyczyść</button>
+              </div>
+            </div>
+            <form id="modAddPlayerForm" class="flex gap-2">
+              <input id="modPlayerInput" type="text" required placeholder="Dodaj nick gracza..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
+              <button type="submit" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-sm cursor-pointer">Dodaj</button>
+            </form>
+            <div class="space-y-1.5">
+              <textarea id="modBulkNicksTextarea" rows="2" placeholder="Szybki import nicków do koła (po jednym w linii lub po przecinku)..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-xs text-white focus:outline-none"></textarea>
+              <button id="modImportNicksBtn" type="button" class="rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-100 cursor-pointer">
+                Importuj nicki do koła
+              </button>
+            </div>
+            <ul id="modPlayersList" class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll text-sm"></ul>
+          </div>
+        </div>
+
+        <!-- Ręczne dodawanie / edycja pozycji -->
+        <div class="rounded-2xl gold-border bg-navycard/95 p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-amber-300">➕ Ręczne dodawanie / aktualizacja pozycji w etapie</h3>
+          <form id="modManualRowForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <select id="modManualDay" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="1">Dzień 1 (25.12)</option>
+              <option value="2">Dzień 2 (26.12)</option>
+              <option value="3">Dzień 3 (27.12)</option>
+            </select>
+            <input id="modManualNick" type="text" required placeholder="Nick RF4" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            <input id="modManualExtraPts" type="number" value="0" placeholder="Pkt dod. (np. 0)" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            <input id="modManualTrophies" type="number" min="0" max="50" value="0" placeholder="Trofki" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+            <button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 text-sm cursor-pointer">Dodaj / Zaktualizuj</button>
+          </form>
+        </div>
+
+        <!-- Masowy import CSV / kopiuj-wklej -->
+        <div class="rounded-2xl gold-border bg-navycard/95 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">📥 Masowy import wyników (CSV / kopiuj-wklej)</h3>
+              <p class="text-xs text-slate-400">Formaty: <code class="text-amber-200">nick;punkty;trofki</code>, <code class="text-amber-200">nick,punkty,trofki</code> lub <code class="text-amber-200">nick;trofki</code></p>
+            </div>
+            <button id="modGenerate50Btn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/40 px-3 py-1.5 text-xs font-bold text-amber-200 cursor-pointer">
+              Wstaw testowy zestaw 50 graczy
+            </button>
+          </div>
+          <textarea id="modImportTextarea" rows="5" placeholder="Gracz1;120;2&#10;Gracz2;95;1&#10;Gracz3;0;3" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-xs font-mono text-white focus:outline-none"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="modImportDay" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">
+                <option value="1">Dzień 1 (25.12)</option>
+                <option value="2">Dzień 2 (26.12)</option>
+                <option value="3">Dzień 3 (27.12)</option>
+              </select>
+              <select id="modImportMode" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">
+                <option value="replace">Nadpisz etap</option>
+                <option value="append">Dopisz do etapu</option>
+              </select>
+              <button id="modPreviewImportBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 px-4 py-2 text-xs font-bold text-slate-100 cursor-pointer">
+                Podgląd importu
+              </button>
+            </div>
+            <button id="modApplyImportBtn" type="button" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-5 py-2 text-xs cursor-pointer">
+              Zatwierdź import
+            </button>
+          </div>
+          <div id="modImportPreview" class="hidden rounded-xl bg-slate-950/90 border border-amber-400/30 p-3 text-xs text-slate-200 max-h-44 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Edycja wyników dziennych -->
+        <div class="rounded-2xl gold-border bg-navycard/95 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-white">📝 Edycja wyników dziennych (przelicza generalkę na żywo)</h3>
+              <p class="text-xs text-slate-400">Zmień nick, punkty dodatkowe lub liczbę trofek i kliknij „Zapisz etap”.</p>
+            </div>
+            <div class="flex gap-1.5" id="modDaySwitcher">
+              <button data-mod-day="1" class="mod-day-btn rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer">Dzień 1</button>
+              <button data-mod-day="2" class="mod-day-btn rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer">Dzień 2</button>
+              <button data-mod-day="3" class="mod-day-btn rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer">Dzień 3</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-700 text-xs uppercase text-slate-400">
+                  <th class="py-2 px-2">Msc.</th>
+                  <th class="py-2 px-2">Nick RF4</th>
+                  <th class="py-2 px-2">Pkt dod.</th>
+                  <th class="py-2 px-2">Trofki (+9 pkt)</th>
+                  <th class="py-2 px-2 text-right">Akcja</th>
+                </tr>
+              </thead>
+              <tbody id="modResultsBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="modSaveDayBtn" type="button" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-2.5 text-sm cursor-pointer">
+              💾 Zapisz etap
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURACJA I DANE DOMYŚLNE
+    // =========================================================================
+    const STORAGE_KEY = 'rf4_xmas_tournament_v3';
+    const SESSION_REG_KEY = 'rf4_xmas_registered_nick_v1';
+    const MOD_PIN = '2026';
+
+    const PLACE_POINTS = [83, 73, 61, 53, 43, 37, 31, 23, 17, 11];
+    const TROPHY_POINTS = 9;
+    const TOP_LIMIT = 20;
+
+    const MAIN_PRIZES = [
+      'Venga C40 2S 9-Anniversary',
+      'Poseidon 80-100',
+      'West Hill Royal FM130XXH + Beluga Chronica II',
+      'Overlord 88',
+      'Bestia II 6000SHS',
+      'Tagara II 6000',
+      'Sage Picker M98MH',
+      'Sputnik Alfa 8000 + Fortuna Carp 360XH',
+      'Crimson Star TL 800',
+      'Crimson Star TL 800',
+    ];
+
+    const DEMO_NICKS_50 = [
+      'ZłotyLeszcz', 'KarpikWKapciach', 'PanUkleja', 'ŻyłkaZardzewiała', 'SzczupakWOkularach',
+      'ŚledźNaSaneczkach', 'WędkaZKompostu', 'KijWTrzcinie', 'HaczykZardzewiały', 'SpławikWŚniegu',
+      'SumPodPiec', 'MiętusZimowy', 'OkonZŁodzi', 'SandaczNocny', 'PłoćZŁowiska',
+      'BoleńSzybki', 'KleńNaKiju', 'BrzanaZRzeki', 'JaźWChmurach', 'LinWTrzcinach',
+      'KaraśSrebrny', 'AmurBiały', 'TołpygaTurbo', 'PstrągPotokowy', 'LipieńGórski',
+      'TroćWędrowna', 'ŁosośZŁotowki', 'JesiotrSyberyjski', 'SterletMały', 'BieługaGigant',
+      'SielawaZimowa', 'SiejaNaHaku', 'WęgorzŚliski', 'MińZŁodu', 'SzczupakWędkarz',
+      'KarpikPro', 'FeederMasterPL', 'SpinningBóg', 'Gruntówka99', 'SpławikFan',
+      'BalsaHunter', 'VengaDreamer', 'PoseidonKing', 'BelugaEnjoyer', 'TagaraPower',
+      'TunguskaWolf', 'ŁowcaTrofek', 'NocnySumiarz', 'ZimowyKarpiarz', 'RzecznyPirat',
+    ];
+
+    function generateDayEntries(nicks, seed) {
+      const arr = [...nicks];
+      // Deterministyczne przetasowanie zależne od numeru dnia (każdego dnia inna kolejność 1..50)
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor((Math.sin(seed * 97 + i * 31.7) * 10000 % 1 + 1) % 1 * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.map((nick, idx) => {
+        let trophies = 0;
+        if (idx === 0) trophies = (seed % 2) + 1;
+        else if (idx < 5 && (idx + seed) % 2 === 0) trophies = 1;
+        else if (idx >= 10 && (idx * 3 + seed * 7) % 11 === 0) trophies = 1;
+        return { nick, trophies, extraPoints: 0 };
+      });
+    }
+
+    const DEFAULT_STATE = {
+      activeTab: 'standings',
+      activeDay: 1,
+      modDay: 1,
+      showAllDaily: false,
+      showAllOverall: false,
+      dailySearch: '',
+      overallSearch: '',
+      registrationOpen: true,
+      soundEnabled: true,
+      decayFactor: 0.5,
+      prizePool: [
+        'Zeiman Bird 2 GSX 40S',
+        'Beluga Narga 4000',
+        'Beluga Natora 4000',
+        'Rod Pod',
+        'Tunguska lures pack',
+        '7 dni premium',
+      ],
+      participants: [
+        { nick: 'ZłotyLeszcz', platform: 'YouTube', wins: 0 },
+        { nick: 'KarpikWKapciach', platform: 'Twitch', wins: 1 },
+        { nick: 'PanUkleja', platform: 'YouTube', wins: 0 },
+        { nick: 'ŻyłkaZardzewiała', platform: 'Discord', wins: 0 },
+        { nick: 'SzczupakWOkularach', platform: 'Twitch', wins: 2 },
+        { nick: 'ŚledźNaSaneczkach', platform: 'YouTube', wins: 0 },
+        { nick: 'VengaDreamer', platform: 'Twitch', wins: 0 },
+        { nick: 'PoseidonKing', platform: 'YouTube', wins: 0 },
+      ],
+      days: {
+        1: generateDayEntries(DEMO_NICKS_50, 1),
+        2: generateDayEntries(DEMO_NICKS_50, 2),
+        3: generateDayEntries(DEMO_NICKS_50, 3),
+      },
+    };
+
+    let state = loadState();
+    let modUnlocked = false;
+    let wheelAngle = 0;
+    let isSpinning = false;
+    let lastWinner = null;
+    let audioCtx = null;
+    let parsedImportPreview = [];
+
+    // =========================================================================
+    // PERSISTENCJA I NARZĘDZIA
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          days: {
+            ...structuredClone(DEFAULT_STATE.days),
+            ...(parsed.days || {}),
+          },
+        };
+      } catch (err) {
+        console.error('Błąd odczytu localStorage:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Błąd zapisu localStorage:', err);
+      }
+    }
+
+    function normalizeNick(nick) {
+      return (nick || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette = {
+        success: 'bg-emerald-950/95 border-emerald-400/60 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-400/60 text-rose-100',
+        info: 'bg-slate-900/95 border-amber-400/60 text-amber-100',
+      }[type] || 'bg-slate-900/95 border-amber-400/60 text-amber-100';
+
+      el.className = `rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl backdrop-blur-md transition ${palette}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================================
+    // WEB AUDIO API (DŹWIĘKI KOŁA)
+    // =========================================================================
+    function playTick() {
+      if (!state.soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(760, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.05);
+      } catch (_) {}
+    }
+
+    function playWinChime() {
+      if (!state.soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const start = audioCtx.currentTime + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.38);
+        });
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // ŚNIEG W TLE
+    // =========================================================================
+    function initSnow() {
+      const layer = document.getElementById('snowLayer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 36; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = 2 + Math.random() * 4;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${8 + Math.random() * 10}s`;
+        flake.style.animationDelay = `${-Math.random() * 12}s`;
+        layer.appendChild(flake);
+      }
+    }
+
+    // =========================================================================
+    // OBLICZENIA KLASYFIKACJI
+    // =========================================================================
+    function computeOverallStandings() {
+      const map = new Map();
+
+      [1, 2, 3].forEach((day) => {
+        const entries = state.days[day] || [];
+        entries.forEach((entry, idx) => {
+          const nick = (entry.nick || '').trim() || `Gracz #${idx + 1}`;
+          const key = normalizeNick(nick);
+          const placePts = PLACE_POINTS[idx] || 0;
+          const extraPts = Number(entry.extraPoints) || 0;
+          const trophies = Math.max(0, Number(entry.trophies) || 0);
+          const trophyPts = trophies * TROPHY_POINTS;
+          const dayTotal = placePts + extraPts + trophyPts;
+
+          if (!map.has(key)) {
+            map.set(key, {
+              nick,
+              dayPts: { 1: 0, 2: 0, 3: 0 },
+              dayPlaces: { 1: 99, 2: 99, 3: 99 },
+              trophies: 0,
+              totalPts: 0,
+              placeCounts: Array(11).fill(0),
+            });
+          }
+
+          const row = map.get(key);
+          row.dayPts[day] += dayTotal;
+          row.dayPlaces[day] = Math.min(row.dayPlaces[day], idx + 1);
+          row.trophies += trophies;
+          row.totalPts += dayTotal;
+          if (idx < 10) row.placeCounts[idx + 1] += 1;
+        });
+      });
+
+      return Array.from(map.values()).sort((a, b) => {
+        if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+        for (let p = 1; p <= 10; p++) {
+          if (b.placeCounts[p] !== a.placeCounts[p]) return b.placeCounts[p] - a.placeCounts[p];
+        }
+        return a.dayPlaces[1] - b.dayPlaces[1];
+      });
+    }
+
+    function computeWheelWeights() {
+      const decay = Math.min(0.95, Math.max(0.1, Number(state.decayFactor) || 0.5));
+      const weights = state.participants.map((p) => {
+        const wins = Math.max(0, Number(p.wins) || 0);
+        return Math.pow(decay, wins);
+      });
+      const sum = weights.reduce((acc, w) => acc + w, 0) || 1;
+      const percents = weights.map((w) => (w / sum) * 100);
+      return { weights, sum, percents, decay };
+    }
+
+    // =========================================================================
+    // PARSER IMPORTU CSV / KOPIUJ-WKLEJ
+    // =========================================================================
+    function parseImportLines(rawText) {
+      const lines = (rawText || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const items = [];
+      for (const line of lines) {
+        const parts = line.split(/[;,|\t]+/).map((s) => s.trim());
+        if (!parts[0]) continue;
+        const nick = parts[0];
+        let extraPoints = 0;
+        let trophies = 0;
+
+        if (parts.length >= 3) {
+          extraPoints = Number(parts[1]) || 0;
+          trophies = Math.max(0, parseInt(parts[2], 10) || 0);
+        } else if (parts.length === 2) {
+          trophies = Math.max(0, parseInt(parts[1], 10) || 0);
+        }
+        items.push({ nick, extraPoints, trophies });
+      }
+      return items;
+    }
+
+    // =========================================================================
+    // RENDEROWANIE UI
+    // =========================================================================
+    function renderAll() {
+      renderHeaderStatus();
+      renderTabs();
+      renderDailyTable();
+      renderOverallTable();
+      renderPrizesTab();
+      renderWheelSection();
+      renderModPanel();
+    }
+
+    function renderHeaderStatus() {
+      const badge = document.getElementById('regStatusBadge');
+      const text = document.getElementById('regStatusText');
+      if (state.registrationOpen) {
+        badge.className = 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider border bg-emerald-950/80 border-emerald-400/50 text-emerald-200';
+        text.textContent = 'Zapisy: OTWARTE';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider border bg-rose-950/80 border-rose-400/50 text-rose-200';
+        text.textContent = 'Zapisy: ZAMKNIĘTE';
+      }
+
+      const soundBtn = document.getElementById('toggleSoundBtn');
+      soundBtn.textContent = state.soundEnabled ? '🔊 Dźwięk: WŁ' : '🔇 Dźwięk: WYŁ';
+
+      const regBtn = document.getElementById('registerSubmitBtn');
+      const regFeedback = document.getElementById('registerFeedback');
+      if (!state.registrationOpen) {
+        regBtn.disabled = true;
+        regBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        regFeedback.textContent = 'Moderator zamknął zapisy do tej rundy.';
+      } else {
+        regBtn.disabled = false;
+        regBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (regFeedback.textContent === 'Moderator zamknął zapisy do tej rundy.') {
+          regFeedback.textContent = '';
+        }
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'tab-btn rounded-xl px-4 py-2.5 text-sm font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 shadow-md'
+          : 'tab-btn rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer bg-slate-950/70 text-slate-200 hover:bg-slate-900 border border-amber-400/25';
+      });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
+      });
+    }
+
+    function renderDailyTable() {
+      document.querySelectorAll('.day-btn').forEach((btn) => {
+        const active = Number(btn.dataset.day) === Number(state.activeDay);
+        btn.className = active
+          ? 'day-btn rounded-lg px-3 py-1.5 text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950'
+          : 'day-btn rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700';
+      });
+
+      const q = normalizeNick(state.dailySearch);
+      const allRows = (state.days[state.activeDay] || []).map((row, idx) => {
+        const basePts = PLACE_POINTS[idx] || 0;
+        const extraPts = Number(row.extraPoints) || 0;
+        const trophies = Math.max(0, Number(row.trophies) || 0);
+        const bonus = trophies * TROPHY_POINTS + extraPts;
+        const total = basePts + bonus;
+        return { idx, row, basePts, extraPts, trophies, bonus, total };
+      });
+
+      const filtered = q ? allRows.filter((item) => normalizeNick(item.row.nick).includes(q)) : allRows;
+      const visible = state.showAllDaily || q ? filtered : filtered.slice(0, TOP_LIMIT);
+
+      const tbody = document.getElementById('dailyTableBody');
+      tbody.innerHTML = visible.length
+        ? visible
+            .map(({ idx, row, basePts, trophies, bonus, total }) => {
+              const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+              return `
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2.5 px-2.5 font-bold text-amber-300">${medal}</td>
+                  <td class="py-2.5 px-2.5 font-semibold text-white">${escapeHtml(row.nick)}</td>
+                  <td class="py-2.5 px-2.5 text-right text-slate-300">${basePts}</td>
+                  <td class="py-2.5 px-2.5 text-right text-emerald-300 font-semibold">${trophies}</td>
+                  <td class="py-2.5 px-2.5 text-right text-amber-200">+${bonus}</td>
+                  <td class="py-2.5 px-2.5 text-right font-black text-amber-300">${total}</td>
+                </tr>
+              `;
+            })
+            .join('')
+        : '<tr><td colspan="6" class="py-4 text-center text-xs text-slate-400">Brak wyników dla podanego nicku.</td></tr>';
+
+      document.getElementById('dailyCountMeta').textContent = `Pokazano ${visible.length} z ${filtered.length} pozycji (łącznie w etapie: ${allRows.length})`;
+      const btn = document.getElementById('toggleDailyExpandBtn');
+      btn.textContent = state.showAllDaily ? `Zwiń do TOP ${TOP_LIMIT}` : `Pokaż całą tabelę (${allRows.length} pozycji)`;
+    }
+
+    function renderOverallTable() {
+      const q = normalizeNick(state.overallSearch);
+      const standings = computeOverallStandings();
+      const filtered = q ? standings.filter((row) => normalizeNick(row.nick).includes(q)) : standings;
+      const visible = state.showAllOverall || q ? filtered : filtered.slice(0, TOP_LIMIT);
+
+      const tbody = document.getElementById('overallTableBody');
+      tbody.innerHTML = visible.length
+        ? visible
+            .map((row) => {
+              const globalIdx = standings.findIndex((r) => normalizeNick(r.nick) === normalizeNick(row.nick));
+              const medal = globalIdx === 0 ? '🥇' : globalIdx === 1 ? '🥈' : globalIdx === 2 ? '🥉' : `${globalIdx + 1}.`;
+              const prize = MAIN_PRIZES[globalIdx] || (globalIdx < 20 ? 'Poza TOP 10 (udział w losowaniach)' : '—');
+              const rowHighlight = globalIdx < 3 ? 'bg-amber-400/5' : '';
+              return `
+                <tr class="${rowHighlight} hover:bg-slate-800/40">
+                  <td class="py-3 px-3 font-black text-amber-300">${medal}</td>
+                  <td class="py-3 px-3 font-bold text-white">${escapeHtml(row.nick)}</td>
+                  <td class="py-3 px-3 text-center text-slate-300">${row.dayPts[1]}</td>
+                  <td class="py-3 px-3 text-center text-slate-300">${row.dayPts[2]}</td>
+                  <td class="py-3 px-3 text-center text-slate-300">${row.dayPts[3]}</td>
+                  <td class="py-3 px-3 text-center text-emerald-300 font-semibold">${row.trophies}</td>
+                  <td class="py-3 px-3 text-right font-black text-amber-300">${row.totalPts} pkt</td>
+                  <td class="py-3 px-3 text-xs font-semibold text-amber-100">${escapeHtml(prize)}</td>
+                </tr>
+              `;
+            })
+            .join('')
+        : '<tr><td colspan="8" class="py-4 text-center text-xs text-slate-400">Brak graczy pasujących do wyszukiwania.</td></tr>';
+
+      document.getElementById('overallCountMeta').textContent = `Pokazano ${visible.length} z ${filtered.length} graczy (łącznie: ${standings.length})`;
+      const btn = document.getElementById('toggleOverallExpandBtn');
+      btn.textContent = state.showAllOverall ? `Zwiń do TOP ${TOP_LIMIT}` : `Pokaż całą tabelę (${standings.length} pozycji)`;
+    }
+
+    function renderPrizesTab() {
+      const list = document.getElementById('mainPrizesList');
+      if (!list) return;
+      list.innerHTML = MAIN_PRIZES.map((prize, i) => {
+        const badge = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+        return `
+          <li class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/75 border border-amber-400/20 px-3.5 py-2.5">
+            <span class="font-bold text-amber-300">${badge} ${escapeHtml(prize)}</span>
+            <span class="text-[11px] text-emerald-300 shrink-0">+ 5h morze</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function renderWheelSection() {
+      // Pula nagród
+      document.getElementById('poolCount').textContent = state.prizePool.length;
+      const poolUl = document.getElementById('prizePoolList');
+      poolUl.innerHTML = state.prizePool.length
+        ? state.prizePool
+            .map(
+              (p, i) =>
+                `<li class="flex items-center justify-between rounded-lg bg-slate-900/80 border border-amber-400/20 px-3 py-2 text-amber-100"><span>${i + 1}. ${escapeHtml(p)}</span></li>`
+            )
+            .join('')
+        : '<li class="text-xs text-slate-400">Pula nagród jest pusta. Dodaj coś w Panelu Moderatora.</li>';
+
+      // Select nagrody do losowania
+      const select = document.getElementById('wheelPrizeSelect');
+      const prev = select.value;
+      select.innerHTML = state.prizePool.length
+        ? state.prizePool.map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('')
+        : '<option value="Nagroda specjalna">Nagroda specjalna</option>';
+      if (prev && state.prizePool.includes(prev)) select.value = prev;
+
+      document.getElementById('wheelDecayInfo').textContent = 'Losowanie z aktywnym balansem wygranych • równe pola na kole';
+
+      // Uczestnicy bez pokazywania procentów szans
+      document.getElementById('participantsCount').textContent = state.participants.length;
+      const partDiv = document.getElementById('participantsList');
+      partDiv.innerHTML = state.participants.length
+        ? state.participants
+            .map(
+              (p) => `
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/80 border border-emerald-500/35 px-3 py-1 text-xs font-semibold text-emerald-100">
+                ${escapeHtml(p.nick)}
+              </span>`
+            )
+            .join('')
+        : '<span class="text-xs text-slate-400">Brak zapisanych graczy.</span>';
+
+      const spinBtn = document.getElementById('spinWheelBtn');
+      spinBtn.disabled = isSpinning || state.participants.length < 2;
+
+      drawWheel();
+    }
+
+    function renderModPanel() {
+      document.getElementById('modLockBox').classList.toggle('hidden', modUnlocked);
+      document.getElementById('modDashboard').classList.toggle('hidden', !modUnlocked);
+      if (!modUnlocked) return;
+
+      const decayRange = document.getElementById('modDecayRange');
+      decayRange.value = String(state.decayFactor);
+      document.getElementById('modDecayValue').textContent = Number(state.decayFactor).toFixed(2);
+
+      const toggleBtn = document.getElementById('modToggleRegBtn');
+      if (state.registrationOpen) {
+        toggleBtn.className = 'rounded-xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider border bg-emerald-600 text-white border-emerald-300 cursor-pointer';
+        toggleBtn.textContent = 'Zapisy: OTWARTE (kliknij aby zamknąć)';
+      } else {
+        toggleBtn.className = 'rounded-xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider border bg-rose-700 text-white border-rose-300 cursor-pointer';
+        toggleBtn.textContent = 'Zapisy: ZAMKNIĘTE (kliknij aby otworzyć)';
+      }
+
+      // Nagrody w modzie
+      const modPrizeList = document.getElementById('modPrizeList');
+      modPrizeList.innerHTML = state.prizePool
+        .map(
+          (p, i) => `
+          <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-900 px-3 py-2 border border-slate-700/70">
+            <span class="truncate">${escapeHtml(p)}</span>
+            <button data-del-prize="${i}" class="text-xs text-rose-300 hover:text-rose-200 font-bold cursor-pointer">Usuń</button>
+          </li>`
+        )
+        .join('');
+
+      // Gracze w modzie
+      // Gracze w modzie (tylko dla moderatora: liczba wygranych)
+      const modPlayersList = document.getElementById('modPlayersList');
+      modPlayersList.innerHTML = state.participants
+        .map(
+          (p, i) => `
+          <li class="flex items-center justify-between gap-2 rounded-lg bg-slate-900 px-3 py-2 border border-slate-700/70">
+            <span><strong>${escapeHtml(p.nick)}</strong> <span class="text-xs text-amber-300">wins: ${Number(p.wins) || 0}</span></span>
+            <button data-del-player="${i}" class="text-xs text-rose-300 hover:text-rose-200 font-bold cursor-pointer">Usuń</button>
+          </li>`
+        )
+        .join('');
+
+      // Przełącznik dnia w modzie
+      document.querySelectorAll('.mod-day-btn').forEach((btn) => {
+        const active = Number(btn.dataset.modDay) === Number(state.modDay);
+        btn.className = active
+          ? 'mod-day-btn rounded-lg px-3 py-1.5 text-xs font-extrabold bg-amber-400 text-slate-950 cursor-pointer'
+          : 'mod-day-btn rounded-lg px-3 py-1.5 text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 cursor-pointer';
+      });
+
+      // Tabela edycji dnia
+      const body = document.getElementById('modResultsBody');
+      const rows = state.days[state.modDay] || [];
+      body.innerHTML = rows
+        .map(
+          (r, i) => `
+          <tr>
+            <td class="py-2 px-2 font-bold text-amber-300">${i + 1}.</td>
+            <td class="py-2 px-2">
+              <input data-edit-nick="${i}" type="text" value="${escapeAttr(r.nick)}" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-sm text-white" />
+            </td>
+            <td class="py-2 px-2">
+              <input data-edit-extra="${i}" type="number" value="${Number(r.extraPoints) || 0}" class="w-24 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-sm text-white" />
+            </td>
+            <td class="py-2 px-2">
+              <input data-edit-trophies="${i}" type="number" min="0" max="50" value="${Number(r.trophies) || 0}" class="w-24 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-sm text-white" />
+            </td>
+            <td class="py-2 px-2 text-right">
+              <button data-del-day-row="${i}" type="button" class="text-xs text-rose-300 hover:text-rose-200 font-bold cursor-pointer">Usuń</button>
+            </td>
+          </tr>`
+        )
+        .join('');
+    }
+
+    // =========================================================================
+    // CANVAS KOŁO FORTUNY (RÓWNE WYCINKI WIZUALNE, BEZ PROCENTÓW)
+    // =========================================================================
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const size = canvas.clientWidth || 420;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 8;
+      const list = state.participants;
+
+      ctx.clearRect(0, 0, size, size);
+
+      if (!list.length) {
+        ctx.fillStyle = '#0f223a';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Brak uczestników', cx, cy);
+        return;
+      }
+
+      const slice = (Math.PI * 2) / list.length;
+      const palette = ['#0f3328', '#7f1d2d', '#132b49', '#92400e', '#14532d', '#881337'];
+
+      list.forEach((p, i) => {
+        const start = wheelAngle + i * slice;
+        const end = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(229, 184, 75, 0.55)';
+        ctx.stroke();
+
+        if (slice > 0.1) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + slice / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.fillText(p.nick.slice(0, 16), radius - 16, 4);
+          ctx.restore();
+        }
+      });
+
+      // Zewnętrzny złoty pierścień
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#e5b84b';
+      ctx.stroke();
+
+      // Środek koła
+      ctx.beginPath();
+      ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+      ctx.fillStyle = '#07111e';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fde68a';
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (isSpinning || state.participants.length < 2) return;
+      isSpinning = true;
+      renderWheelSection();
+
+      const prize = document.getElementById('wheelPrizeSelect').value || 'Nagroda z puli';
+      const { weights, sum } = computeWheelWeights();
+
+      // Losowanie ważone wykładnicze (ukryte pod równymi wycinkami na kole)
+      let r = Math.random() * sum;
+      let targetIndex = 0;
+      for (let i = 0; i < weights.length; i++) {
+        r -= weights[i];
+        if (r <= 0) {
+          targetIndex = i;
+          break;
+        }
+      }
+
+      // Równe kąty wycinków na kole (dokładnie 2*PI / n)
+      const sliceSpan = (Math.PI * 2) / state.participants.length;
+      const targetCenter = targetIndex * sliceSpan + sliceSpan / 2;
+
+      const pointerAngle = -Math.PI / 2;
+      const extraSpins = 6 * Math.PI * 2;
+      const currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const desiredMod = ((pointerAngle - targetCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const deltaMod = (desiredMod - currentMod + Math.PI * 2) % (Math.PI * 2);
+      const finalAngle = wheelAngle + extraSpins + deltaMod;
+
+      const startAngle = wheelAngle;
+      const duration = 4400;
+      const startTime = performance.now();
+      let lastTickIndex = -1;
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - t, 3.4);
+        wheelAngle = startAngle + (finalAngle - startAngle) * eased;
+
+        const normPointer = (((pointerAngle - wheelAngle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const currentSlice = Math.floor(normPointer / sliceSpan);
+        if (currentSlice !== lastTickIndex) {
+          lastTickIndex = currentSlice;
+          playTick();
+        }
+
+        drawWheel();
+
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          isSpinning = false;
+          const winner = state.participants[targetIndex];
+          winner.wins = (Number(winner.wins) || 0) + 1;
+          saveState();
+
+          lastWinner = { nick: winner.nick, prize };
+          playWinChime();
+
+          document.getElementById('lastWinnerBanner').textContent = `🏆 Ostatni zwycięzca: ${winner.nick} — ${prize}`;
+          document.getElementById('winnerNickDisplay').textContent = winner.nick;
+          document.getElementById('winnerPrizeDisplay').textContent = prize;
+          const modal = document.getElementById('winnerModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          renderWheelSection();
+          renderModPanel();
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // ZDARZENIA
+    // =========================================================================
+    function closeWinnerModal() {
+      const modal = document.getElementById('winnerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      // Przełączanie zakładek
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderTabs();
+          if (state.activeTab === 'wheel') {
+            renderWheelSection();
+            requestAnimationFrame(drawWheel);
+          } else if (state.activeTab === 'mod') {
+            renderModPanel();
+          } else if (state.activeTab === 'prizes') {
+            renderPrizesTab();
+          }
+        });
+      });
+
+      // Modal zwycięzcy Koła Fortuny
+      document.getElementById('closeWinnerModalBtn').addEventListener('click', closeWinnerModal);
+      document.getElementById('removeWinnerBtn').addEventListener('click', () => {
+        if (lastWinner && lastWinner.prize) {
+          const idx = state.prizePool.indexOf(lastWinner.prize);
+          if (idx !== -1) {
+            state.prizePool.splice(idx, 1);
+            saveState();
+            renderWheelSection();
+            renderModPanel();
+            showToast(`Usunięto nagrodę z puli: ${lastWinner.prize}`, 'info');
+          }
+        }
+        closeWinnerModal();
+      });
+
+      // Kręcenie Kołem Fortuny
+      document.getElementById('spinWheelBtn').addEventListener('click', spinWheel);
+
+      // Odblokowanie / blokowanie Panelu Moderatora
+      document.getElementById('modUnlockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pinInput = document.getElementById('modPinInput');
+        const errEl = document.getElementById('modPinError');
+        if (pinInput.value.trim() === MOD_PIN) {
+          modUnlocked = true;
+          pinInput.value = '';
+          errEl.textContent = '';
+          renderModPanel();
+          showToast('Odblokowano Panel Moderatora.', 'success');
+        } else {
+          errEl.textContent = 'Nieprawidłowy PIN moderatora.';
+        }
+      });
+
+      document.getElementById('modLockBtn').addEventListener('click', () => {
+        modUnlocked = false;
+        renderModPanel();
+        showToast('Zablokowano Panel Moderatora.', 'info');
+      });
+
+      // Status zapisów (OTWARTE / ZAMKNIĘTE)
+      document.getElementById('modToggleRegBtn').addEventListener('click', () => {
+        state.registrationOpen = !state.registrationOpen;
+        saveState();
+        renderHeaderStatus();
+        renderModPanel();
+        showToast(state.registrationOpen ? 'Otwarto zapisy do Koła Fortuny.' : 'Zamknięto zapisy do Koła Fortuny.', 'info');
+      });
+
+      // Dodawanie / usuwanie nagród z puli Koła
+      document.getElementById('modAddPrizeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('modPrizeInput');
+        const prize = input.value.trim();
+        if (!prize) return;
+        state.prizePool.push(prize);
+        input.value = '';
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+        showToast(`Dodano nagrodę: ${prize}`, 'success');
+      });
+
+      document.getElementById('modPrizeList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-prize]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delPrize);
+        state.prizePool.splice(idx, 1);
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      // Usuwanie / czyszczenie uczestników Koła
+      document.getElementById('modPlayersList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-player]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delPlayer);
+        state.participants.splice(idx, 1);
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      document.getElementById('modClearPlayersBtn').addEventListener('click', () => {
+        state.participants = [];
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+        showToast('Wyczyszczono listę uczestników.', 'info');
+      });
+
+      // Przełącznik dnia w Panelu Moderatora
+      document.querySelectorAll('.mod-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.modDay = Number(btn.dataset.modDay);
+          renderModPanel();
+        });
+      });
+
+      // Eksport / Import JSON oraz przywrócenie danych demo
+      document.getElementById('modExportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'rf4-zawody-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Wyeksportowano kopię JSON.', 'success');
+      });
+
+      const fileInput = document.getElementById('modImportJsonFile');
+      document.getElementById('modImportJsonBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result || '{}'));
+            state = {
+              ...structuredClone(DEFAULT_STATE),
+              ...imported,
+              days: {
+                ...structuredClone(DEFAULT_STATE.days),
+                ...(imported.days || {}),
+              },
+            };
+            saveState();
+            renderAll();
+            showToast('Zaimportowano kopię JSON.', 'success');
+          } catch (_) {
+            showToast('Nieprawidłowy plik JSON.', 'error');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('modResetDemoBtn').addEventListener('click', () => {
+        state = structuredClone(DEFAULT_STATE);
+        saveState();
+        renderAll();
+        showToast('Przywrócono domyślne dane demo.', 'info');
+      });
+
+      // Rozwijanie / zwijanie tabel TOP 20
+      document.getElementById('toggleDailyExpandBtn').addEventListener('click', () => {
+        state.showAllDaily = !state.showAllDaily;
+        saveState();
+        renderDailyTable();
+      });
+
+      document.getElementById('toggleOverallExpandBtn').addEventListener('click', () => {
+        state.showAllOverall = !state.showAllOverall;
+        saveState();
+        renderOverallTable();
+      });
+
+      // Wyszukiwarki
+      document.getElementById('dailySearchInput').addEventListener('input', (e) => {
+        state.dailySearch = e.target.value;
+        renderDailyTable();
+      });
+
+      document.getElementById('overallSearchInput').addEventListener('input', (e) => {
+        state.overallSearch = e.target.value;
+        renderOverallTable();
+      });
+
+      // Przełącznik dni tabeli
+      document.querySelectorAll('.day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeDay = Number(btn.dataset.day);
+          saveState();
+          renderDailyTable();
+        });
+      });
+
+      // Skok do edycji
+      document.getElementById('jumpToModStandingsBtn').addEventListener('click', () => {
+        state.activeTab = 'mod';
+        saveState();
+        renderTabs();
+        renderModPanel();
+      });
+
+      // Dźwięk
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderHeaderStatus();
+      });
+
+      // Tryb OBS
+      document.getElementById('toggleObsBtn').addEventListener('click', () => {
+        document.body.classList.add('obs-mode');
+        document.getElementById('obsExitBar').classList.remove('hidden');
+        state.activeTab = 'wheel';
+        renderTabs();
+        drawWheel();
+      });
+      document.getElementById('exitObsBtn').addEventListener('click', () => {
+        document.body.classList.remove('obs-mode');
+        document.getElementById('obsExitBar').classList.add('hidden');
+        drawWheel();
+      });
+
+      // Kopiowanie linku zapisów
+      document.getElementById('copyDrawLinkBtn').addEventListener('click', () => {
+        const url = `${window.location.origin}${window.location.pathname}?kolo=zapisy`;
+        const temp = document.createElement('input');
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('Skopiowano link zapisów do schowka!', 'success');
+        } catch (_) {
+          showToast('Link: ' + url, 'info');
+        }
+        temp.remove();
+      });
+
+      // Rejestracja gracza z ochroną duplikatów
+      document.getElementById('registerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const feedback = document.getElementById('registerFeedback');
+        if (!state.registrationOpen) {
+          feedback.textContent = 'Zapisy są obecnie zamknięte.';
+          return;
+        }
+        const input = document.getElementById('playerNickInput');
+        const platform = document.getElementById('playerPlatformSelect').value;
+        const nick = input.value.trim();
+        const norm = normalizeNick(nick);
+
+        if (norm.length < 2) {
+          feedback.textContent = 'Podaj poprawny nick (min. 2 znaki).';
+          return;
+        }
+
+        const alreadySession = localStorage.getItem(SESSION_REG_KEY);
+        if (alreadySession && alreadySession === norm) {
+          feedback.textContent = 'Ten przeglądarkowy zapis już dopisał ten nick.';
+          showToast('Duplikat zablokowany (sesja).', 'error');
+          return;
+        }
+
+        const exists = state.participants.some((p) => normalizeNick(p.nick) === norm);
+        if (exists) {
+          feedback.textContent = 'Ten nick jest już na liście uczestników.';
+          showToast('Taki nick już widnieje na liście.', 'error');
+          return;
+        }
+
+        state.participants.push({ nick, platform, wins: 0 });
+        localStorage.setItem(SESSION_REG_KEY, norm);
+        saveState();
+        input.value = '';
+        feedback.textContent = `Dopisano gracza ${nick} do losowania!`;
+        showToast(`Dopisano: ${nick}`, 'success');
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      // Współczynnik wykładniczy
+      document.getElementById('modDecayRange').addEventListener('input', (e) => {
+        state.decayFactor = Number(e.target.value) || 0.5;
+        document.getElementById('modDecayValue').textContent = state.decayFactor.toFixed(2);
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      document.getElementById('modResetWinsBtn').addEventListener('click', () => {
+        state.participants.forEach((p) => {
+          p.wins = 0;
+        });
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+        showToast('Zresetowano licznik wygranych (wins).', 'info');
+      });
+
+      // Szybki import nicków do koła
+      document.getElementById('modImportNicksBtn').addEventListener('click', () => {
+        const raw = document.getElementById('modBulkNicksTextarea').value || '';
+        const tokens = raw
+          .split(/[\r\n,]+/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+        let added = 0;
+        tokens.forEach((nick) => {
+          const norm = normalizeNick(nick);
+          if (norm && !state.participants.some((p) => normalizeNick(p.nick) === norm)) {
+            state.participants.push({ nick, platform: 'Import', wins: 0 });
+            added += 1;
+          }
+        });
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+        showToast(`Zaimportowano ${added} nowych nicków do koła.`, 'success');
+      });
+
+      // Ręczne dodawanie / aktualizacja pozycji
+      document.getElementById('modManualRowForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const day = Number(document.getElementById('modManualDay').value) || 1;
+        const nick = document.getElementById('modManualNick').value.trim();
+        const extraPoints = Number(document.getElementById('modManualExtraPts').value) || 0;
+        const trophies = Math.max(0, Number(document.getElementById('modManualTrophies').value) || 0);
+        if (!nick) return;
+
+        state.days[day] = state.days[day] || [];
+        const existingIdx = state.days[day].findIndex((r) => normalizeNick(r.nick) === normalizeNick(nick));
+        if (existingIdx >= 0) {
+          state.days[day][existingIdx] = { nick, extraPoints, trophies };
+          showToast(`Zaktualizowano ${nick} w Dniu ${day}.`, 'success');
+        } else {
+          state.days[day].push({ nick, extraPoints, trophies });
+          showToast(`Dodano ${nick} do Dnia ${day}.`, 'success');
+        }
+        saveState();
+        state.activeDay = day;
+        state.modDay = day;
+        renderDailyTable();
+        renderOverallTable();
+        renderModPanel();
+      });
+
+      // Testowy zestaw 50 graczy
+      document.getElementById('modGenerate50Btn').addEventListener('click', () => {
+        const lines = [];
+        for (let i = 1; i <= 50; i++) {
+          const trophies = i <= 5 ? (6 - i) : i % 7 === 0 ? 1 : 0;
+          const extra = i > 10 ? Math.max(0, 60 - i) : 0;
+          lines.push(`Zawodnik_${String(i).padStart(2, '0')};${extra};${trophies}`);
+        }
+        document.getElementById('modImportTextarea').value = lines.join('\n');
+        showToast('Wstawiono testowy zestaw 50 graczy.', 'info');
+      });
+
+      // Podgląd importu
+      document.getElementById('modPreviewImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('modImportTextarea').value;
+        parsedImportPreview = parseImportLines(raw);
+        const preview = document.getElementById('modImportPreview');
+        preview.classList.remove('hidden');
+        if (!parsedImportPreview.length) {
+          preview.textContent = 'Brak poprawnych wierszy do podglądu.';
+          return;
+        }
+        preview.innerHTML =
+          `<div class="font-bold text-amber-300 mb-1">Podgląd (${parsedImportPreview.length} pozycji):</div>` +
+          parsedImportPreview
+            .slice(0, 15)
+            .map((item, i) => `<div>${i + 1}. <strong>${escapeHtml(item.nick)}</strong> — pkt dod.: ${item.extraPoints}, trofki: ${item.trophies}</div>`)
+            .join('') +
+          (parsedImportPreview.length > 15 ? `<div class="text-slate-400 mt-1">...i jeszcze ${parsedImportPreview.length - 15} pozycji</div>` : '');
+      });
+
+      // Zatwierdzenie importu
+      document.getElementById('modApplyImportBtn').addEventListener('click', () => {
+        const raw = document.getElementById('modImportTextarea').value;
+        const items = parseImportLines(raw);
+        if (!items.length) {
+          showToast('Brak danych do zaimportowania.', 'error');
+          return;
+        }
+        const day = Number(document.getElementById('modImportDay').value) || 1;
+        const mode = document.getElementById('modImportMode').value;
+
+        if (mode === 'replace') {
+          state.days[day] = items;
+        } else {
+          state.days[day] = [...(state.days[day] || []), ...items];
+        }
+        saveState();
+        state.activeDay = day;
+        state.modDay = day;
+        renderDailyTable();
+        renderOverallTable();
+        renderModPanel();
+        showToast(`Zaimportowano ${items.length} pozycji do Dnia ${day} (${mode === 'replace' ? 'nadpisano' : 'dopisano'}).`, 'success');
+      });
+
+      document.getElementById('modResultsBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-day-row]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delDayRow);
+        state.days[state.modDay].splice(idx, 1);
+        saveState();
+        renderDailyTable();
+        renderOverallTable();
+        renderModPanel();
+      });
+
+      document.getElementById('modSaveDayBtn').addEventListener('click', () => {
+        const dayRows = state.days[state.modDay] || [];
+        dayRows.forEach((row, i) => {
+          const nickEl = document.querySelector(`[data-edit-nick="${i}"]`);
+          const extraEl = document.querySelector(`[data-edit-extra="${i}"]`);
+          const trEl = document.querySelector(`[data-edit-trophies="${i}"]`);
+          if (nickEl) row.nick = nickEl.value.trim() || `Gracz #${i + 1}`;
+          if (extraEl) row.extraPoints = Number(extraEl.value) || 0;
+          if (trEl) row.trophies = Math.max(0, Number(trEl.value) || 0);
+        });
+        saveState();
+        renderDailyTable();
+        renderOverallTable();
+        showToast(`Zapisano wyniki dla Dnia ${state.modDay} i przeliczono generalkę!`, 'success');
+      });
+
+      document.getElementById('modAddSamplePlayerBtn').addEventListener('click', () => {
+        const pool = ['ŚledźNaLodzie', 'MorszczukPL', 'BalsaMaster', 'KijWTrzcinie', 'SumowyDoktor'];
+        const pick = pool[Math.floor(Math.random() * pool.length)] + '_' + Math.floor(10 + Math.random() * 89);
+        state.participants.push({ nick: pick, platform: 'Test', wins: 0 });
+        saveState();
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      document.getElementById('modAddPlayerForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('modPlayerInput');
+        const val = input.value.trim();
+        if (!val) return;
+        state.participants.push({ nick: val, platform: 'Mod', wins: 0 });
+        saveState();
+        input.value = '';
+        renderWheelSection();
+        renderModPanel();
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeTab === 'wheel') drawWheel();
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Start
+    initSnow();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
