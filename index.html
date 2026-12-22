@@ -1803,6 +1803,10 @@
           return;
         }
         const prize = lastWinner && lastWinner.prize ? lastWinner.prize : '';
+        const msg = prize
+          ? `Czy na pewno chcesz wyczyścić całą listę uczestników (nowa runda) i usunąć nagrodę "${prize}" z puli? Tej operacji nie można cofnąć.`
+          : 'Czy na pewno chcesz wyczyścić całą listę uczestników i rozpocząć nową rundę? Tej operacji nie można cofnąć.';
+        if (!confirm(msg)) return;
         const idx = prize ? state.prizePool.indexOf(prize) : -1;
         if (idx !== -1) {
           state.prizePool.splice(idx, 1);
@@ -1817,12 +1821,15 @@
       });
 
       document.getElementById('clearRoundFromModalBtn').addEventListener('click', async () => {
+        if (!confirm('Czy na pewno chcesz wyczyścić całą listę uczestników i rozpocząć nową rundę? Tej operacji nie można cofnąć.')) return;
         const ok = await clearParticipantsAndStartNextRound();
         if (ok) closeWinnerModal();
       });
 
       document.getElementById('closeWinnerModalBtn').addEventListener('click', closeWinnerModal);
       document.getElementById('removeWinnerBtn').addEventListener('click', async () => {
+        const prize = lastWinner && lastWinner.prize ? lastWinner.prize : '';
+        if (prize && !confirm(`Czy na pewno chcesz usunąć nagrodę "${prize}" z puli?`)) return;
         await removeLastWinnerPrizeFromPool();
         closeWinnerModal();
       });
@@ -1983,6 +1990,7 @@
       });
 
       document.getElementById('modClearPlayersBtn').addEventListener('click', async () => {
+        if (!confirm('Czy na pewno chcesz wyczyścić całą listę uczestników i rozpocząć nową rundę? Tej operacji nie można cofnąć.')) return;
         await clearParticipantsAndStartNextRound();
       });
 
