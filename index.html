@@ -605,6 +605,26 @@
               <input id="modPlayerInput" type="text" required placeholder="Dodaj nick gracza..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-sm text-white focus:outline-none" />
               <button type="submit" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 text-sm cursor-pointer">Dodaj</button>
             </form>
+            <div class="space-y-2 rounded-xl bg-slate-950/70 border border-amber-400/25 p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-200">🔄 Zaciągnij zawodników z tabel</span>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <input id="modAutoSyncCheckbox" type="checkbox" class="accent-amber-400 cursor-pointer" />
+                  Auto-sync po zapisaniu etapu
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="modSyncSourceSelect" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+                  <option value="1">Dzień 1 (25.12)</option>
+                  <option value="2">Dzień 2 (26.12)</option>
+                  <option value="3">Dzień 3 (27.12)</option>
+                  <option value="all">Wszystkie 3 dni</option>
+                </select>
+                <button id="modSyncFromTablesBtn" type="button" class="rounded-lg bg-amber-500/90 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 text-xs cursor-pointer transition">
+                  Zaciągnij do koła
+                </button>
+              </div>
+            </div>
             <div class="space-y-1.5">
               <textarea id="modBulkNicksTextarea" rows="2" placeholder="Szybki import nicków do koła (po jednym w linii lub po przecinku)..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 px-3 py-2 text-xs text-white focus:outline-none"></textarea>
               <button id="modImportNicksBtn" type="button" class="rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-100 cursor-pointer">
@@ -799,6 +819,7 @@
 
     const DEFAULT_TOURNAMENT_DATA = {
       registrationOpen: true,
+      autoSyncTables: false,
       decayFactor: 0.5,
       prizePool: [
         'Zeiman Bird 2 GSX 40S',
@@ -851,6 +872,7 @@
       overallSearch: '',
       soundEnabled: uiPrefs.soundEnabled !== false,
       registrationOpen: DEFAULT_TOURNAMENT_DATA.registrationOpen,
+      autoSyncTables: DEFAULT_TOURNAMENT_DATA.autoSyncTables,
       decayFactor: DEFAULT_TOURNAMENT_DATA.decayFactor,
       prizePool: [...DEFAULT_TOURNAMENT_DATA.prizePool],
       participants: [],
@@ -882,6 +904,57 @@
       badge.innerHTML = `<span class="h-2 w-2 rounded-full ${dot}"></span>${escapeHtml(label)}`;
     }
 
+    
+    async function syncParticipantsFromTables(source = 'all') {
+      if (!modUnlocked) {
+        showToast('Zaloguj się jako moderator, aby zaciągać graczy z tabel.', 'error');
+        return 0;
+      }
+      const daysToScan = source === 'all' ? [1, 2, 3] : [Number(source)];
+      const existingNorms = new Set(state.participants.map((p) => normalizeNick(p.nick)));
+      const toAdd = [];
+
+      daysToScan.forEach((day) => {
+        const rows = state.days[day] || [];
+        rows.forEach((r) => {
+          const nick = (r.nick || '').trim();
+          const norm = normalizeNick(nick);
+          if (norm && nick.length >= 2 && nick.length <= 28 && !existingNorms.has(norm)) {
+            existingNorms.add(norm);
+            toAdd.push({
+              nick,
+              platform: `Zawody D${day}`,
+            });
+          }
+        });
+      });
+
+      if (!toAdd.length) {
+        showToast('Wszyscy zawodnicy z wybranych tabel są już na liście Koła Fortuny.', 'info');
+        return 0;
+      }
+
+      try {
+        const batch = writeBatch(db);
+        toAdd.forEach((item) => {
+          const newRef = doc(participantsColRef);
+          batch.set(newRef, {
+            nick: item.nick,
+            platform: item.platform,
+            wins: 0,
+            createdAt: serverTimestamp(),
+          });
+        });
+        await batch.commit();
+        showToast(`Zaciągnięto ${toAdd.length} nowych zawodników do Koła Fortuny!`, 'success');
+        return toAdd.length;
+      } catch (err) {
+        console.error('Błąd synchronizacji z tabel:', err);
+        showToast('Błąd zaciągania z tabel: ' + (err.message || err.code), 'error');
+        return 0;
+      }
+    }
+
     async function saveTournamentToFirestore() {
       if (!modUnlocked) {
         showToast('Brak uprawnień moderatora do zapisu w bazie.', 'error');
@@ -892,6 +965,7 @@
           tournamentDocRef,
           {
             registrationOpen: Boolean(state.registrationOpen),
+            autoSyncTables: Boolean(state.autoSyncTables),
             decayFactor: Number(state.decayFactor) || 0.5,
             prizePool: Array.isArray(state.prizePool) ? state.prizePool : [],
             days: {
@@ -919,6 +993,7 @@
           if (snap.exists()) {
             const data = snap.data() || {};
             if (typeof data.registrationOpen === 'boolean') state.registrationOpen = data.registrationOpen;
+            if (typeof data.autoSyncTables === 'boolean') state.autoSyncTables = data.autoSyncTables;
             if (data.decayFactor !== undefined) state.decayFactor = Number(data.decayFactor) || 0.5;
             if (Array.isArray(data.prizePool)) state.prizePool = data.prizePool;
             if (data.days) {
@@ -1330,6 +1405,8 @@
 
       document.getElementById('modUserBadge').textContent = currentModEmail ? `(${currentModEmail})` : '';
 
+      const autoSyncCb = document.getElementById('modAutoSyncCheckbox');
+      if (autoSyncCb) autoSyncCb.checked = Boolean(state.autoSyncTables);
       const decayRange = document.getElementById('modDecayRange');
       decayRange.value = String(state.decayFactor);
       document.getElementById('modDecayValue').textContent = Number(state.decayFactor).toFixed(2);
@@ -1911,6 +1988,17 @@
         }
       });
 
+      document.getElementById('modAutoSyncCheckbox').addEventListener('change', async (e) => {
+        state.autoSyncTables = Boolean(e.target.checked);
+        await saveTournamentToFirestore();
+        showToast(state.autoSyncTables ? 'Włączono auto-sync zawodników po zapisaniu etapu.' : 'Wyłączono auto-sync zawodników.', 'info');
+      });
+
+      document.getElementById('modSyncFromTablesBtn').addEventListener('click', async () => {
+        const source = document.getElementById('modSyncSourceSelect').value || 'all';
+        await syncParticipantsFromTables(source);
+      });
+
       document.getElementById('modImportNicksBtn').addEventListener('click', async () => {
         const raw = document.getElementById('modBulkNicksTextarea').value || '';
         const tokens = raw
@@ -2031,7 +2119,12 @@
           if (trEl) row.trophies = Math.max(0, Number(trEl.value) || 0);
         });
         const ok = await saveTournamentToFirestore();
-        if (ok) showToast(`Zapisano wyniki dla Dnia ${state.modDay} i przeliczono generalkę!`, 'success');
+        if (ok) {
+          showToast(`Zapisano wyniki dla Dnia ${state.modDay} i przeliczono generalkę!`, 'success');
+          if (state.autoSyncTables) {
+            await syncParticipantsFromTables(String(state.modDay));
+          }
+        }
       });
 
       document.getElementById('modAddSamplePlayerBtn').addEventListener('click', async () => {
