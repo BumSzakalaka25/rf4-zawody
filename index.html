@@ -138,6 +138,12 @@
         <button id="removeWinnerBtn" type="button" class="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 text-sm transition cursor-pointer">
           Usuń nagrodę z puli
         </button>
+        <button id="clearRoundAndRemovePrizeBtn" type="button" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-4 py-2.5 text-sm border border-emerald-300/40 transition cursor-pointer">
+          Wyczyść listę + usuń nagrodę
+        </button>
+        <button id="clearRoundFromModalBtn" type="button" class="rounded-xl bg-rose-800 hover:bg-rose-700 text-rose-100 font-bold px-4 py-2.5 text-sm border border-rose-400/40 transition cursor-pointer">
+          Wyczyść listę (nowa runda)
+        </button>
         <button id="closeWinnerModalBtn" type="button" class="rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold px-4 py-2.5 text-sm border border-slate-600 transition cursor-pointer">
           Zamknij
         </button>
@@ -393,7 +399,7 @@
           <div class="rounded-2xl gold-border bg-gradient-to-b from-[#102d29]/90 to-[#0d1d33]/95 p-4 sm:p-5">
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-lg font-extrabold text-white">✍️ Zapisz się do losowania</h3>
-              <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">Live Firestore</span>
+              <span id="roundIdBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/15 text-amber-200 border border-amber-400/30">Runda #1 • Live</span>
             </div>
             <p class="text-xs text-slate-300 mb-3">
               Wpisz swój nick z RF4 / czatu, aby trafić do aktualnej puli Koła Fortuny.
@@ -820,6 +826,7 @@
     const DEFAULT_TOURNAMENT_DATA = {
       registrationOpen: true,
       autoSyncTables: false,
+      roundId: 1,
       decayFactor: 0.5,
       prizePool: [
         'Zeiman Bird 2 GSX 40S',
@@ -873,6 +880,7 @@
       soundEnabled: uiPrefs.soundEnabled !== false,
       registrationOpen: DEFAULT_TOURNAMENT_DATA.registrationOpen,
       autoSyncTables: DEFAULT_TOURNAMENT_DATA.autoSyncTables,
+      roundId: 1,
       decayFactor: DEFAULT_TOURNAMENT_DATA.decayFactor,
       prizePool: [...DEFAULT_TOURNAMENT_DATA.prizePool],
       participants: [],
@@ -905,6 +913,44 @@
     }
 
     
+    async function removeLastWinnerPrizeFromPool() {
+      if (!lastWinner || !lastWinner.prize) return false;
+      if (!modUnlocked) {
+        showToast('Zaloguj się jako moderator, aby usuwać nagrody z puli.', 'error');
+        return false;
+      }
+      const idx = state.prizePool.indexOf(lastWinner.prize);
+      if (idx === -1) return false;
+      state.prizePool.splice(idx, 1);
+      const ok = await saveTournamentToFirestore();
+      if (ok) {
+        showToast(`Usunięto nagrodę z puli: ${lastWinner.prize}`, 'info');
+      }
+      return ok;
+    }
+
+    async function clearParticipantsAndStartNextRound() {
+      if (!modUnlocked) {
+        showToast('Zaloguj się jako moderator, aby wyczyścić listę i rozpocząć nową rundę.', 'error');
+        return false;
+      }
+      try {
+        const batch = writeBatch(db);
+        state.participants.forEach((p) => {
+          if (p.id) batch.delete(doc(db, 'participants', p.id));
+        });
+        await batch.commit();
+        state.roundId = (Number(state.roundId) || 1) + 1;
+        await saveTournamentToFirestore();
+        showToast(`Wyczyszczono listę. Rozpoczęto Rundę #${state.roundId} — widzowie mogą zapisać się na nowo.`, 'info');
+        return true;
+      } catch (err) {
+        console.error('Błąd nowej rundy:', err);
+        showToast('Błąd czyszczenia uczestników.', 'error');
+        return false;
+      }
+    }
+
     async function syncParticipantsFromTables(source = 'all') {
       if (!modUnlocked) {
         showToast('Zaloguj się jako moderator, aby zaciągać graczy z tabel.', 'error');
@@ -966,6 +1012,7 @@
           {
             registrationOpen: Boolean(state.registrationOpen),
             autoSyncTables: Boolean(state.autoSyncTables),
+            roundId: Number(state.roundId) || 1,
             decayFactor: Number(state.decayFactor) || 0.5,
             prizePool: Array.isArray(state.prizePool) ? state.prizePool : [],
             days: {
@@ -994,6 +1041,7 @@
             const data = snap.data() || {};
             if (typeof data.registrationOpen === 'boolean') state.registrationOpen = data.registrationOpen;
             if (typeof data.autoSyncTables === 'boolean') state.autoSyncTables = data.autoSyncTables;
+            if (data.roundId !== undefined) state.roundId = Math.max(1, Number(data.roundId) || 1);
             if (data.decayFactor !== undefined) state.decayFactor = Number(data.decayFactor) || 0.5;
             if (Array.isArray(data.prizePool)) state.prizePool = data.prizePool;
             if (data.days) {
@@ -1043,6 +1091,10 @@
           showToast('Błąd odczytu listy uczestników z Firestore.', 'error');
         }
       );
+    }
+
+    function getSessionRegKey() {
+      return `${SESSION_REG_KEY}_round_${Number(state.roundId) || 1}`;
     }
 
     function normalizeNick(nick) {
@@ -1359,6 +1411,8 @@
     }
 
     function renderWheelSection() {
+      const roundBadge = document.getElementById('roundIdBadge');
+      if (roundBadge) roundBadge.textContent = `Runda #${Number(state.roundId) || 1} • Live`;
       document.getElementById('poolCount').textContent = state.prizePool.length;
       const poolUl = document.getElementById('prizePoolList');
       poolUl.innerHTML = state.prizePool.length
@@ -1690,21 +1744,34 @@
         });
       });
 
+      document.getElementById('clearRoundAndRemovePrizeBtn').addEventListener('click', async () => {
+        if (!modUnlocked) {
+          showToast('Zaloguj się jako moderator, aby zarządzać pulą i rundą.', 'error');
+          closeWinnerModal();
+          return;
+        }
+        const prize = lastWinner && lastWinner.prize ? lastWinner.prize : '';
+        const idx = prize ? state.prizePool.indexOf(prize) : -1;
+        if (idx !== -1) {
+          state.prizePool.splice(idx, 1);
+        }
+        const cleared = await clearParticipantsAndStartNextRound();
+        if (cleared) {
+          if (idx !== -1) {
+            showToast(`Usunięto nagrodę (${prize}) i rozpoczęto nową rundę.`, 'success');
+          }
+          closeWinnerModal();
+        }
+      });
+
+      document.getElementById('clearRoundFromModalBtn').addEventListener('click', async () => {
+        const ok = await clearParticipantsAndStartNextRound();
+        if (ok) closeWinnerModal();
+      });
+
       document.getElementById('closeWinnerModalBtn').addEventListener('click', closeWinnerModal);
       document.getElementById('removeWinnerBtn').addEventListener('click', async () => {
-        if (lastWinner && lastWinner.prize) {
-          if (!modUnlocked) {
-            showToast('Zaloguj się jako moderator, aby usuwać nagrody z puli.', 'error');
-            closeWinnerModal();
-            return;
-          }
-          const idx = state.prizePool.indexOf(lastWinner.prize);
-          if (idx !== -1) {
-            state.prizePool.splice(idx, 1);
-            await saveTournamentToFirestore();
-            showToast(`Usunięto nagrodę z puli: ${lastWinner.prize}`, 'info');
-          }
-        }
+        await removeLastWinnerPrizeFromPool();
         closeWinnerModal();
       });
 
@@ -1779,17 +1846,7 @@
       });
 
       document.getElementById('modClearPlayersBtn').addEventListener('click', async () => {
-        if (!modUnlocked) return;
-        try {
-          const batch = writeBatch(db);
-          state.participants.forEach((p) => {
-            if (p.id) batch.delete(doc(db, 'participants', p.id));
-          });
-          await batch.commit();
-          showToast('Wyczyszczono listę uczestników.', 'info');
-        } catch (err) {
-          showToast('Błąd czyszczenia uczestników.', 'error');
-        }
+        await clearParticipantsAndStartNextRound();
       });
 
       document.querySelectorAll('.mod-day-btn').forEach((btn) => {
@@ -1932,7 +1989,7 @@
           return;
         }
 
-        const alreadySession = localStorage.getItem(SESSION_REG_KEY);
+        const alreadySession = localStorage.getItem(getSessionRegKey());
         if (alreadySession && alreadySession === norm) {
           feedback.textContent = 'Ta przeglądarka już dopisała ten nick.';
           showToast('Duplikat zablokowany (sesja).', 'error');
@@ -1953,7 +2010,7 @@
             wins: 0,
             createdAt: serverTimestamp(),
           });
-          localStorage.setItem(SESSION_REG_KEY, norm);
+          localStorage.setItem(getSessionRegKey(), norm);
           input.value = '';
           feedback.textContent = `Dopisano gracza ${nick} do losowania!`;
           showToast(`Dopisano: ${nick}`, 'success');
@@ -2175,6 +2232,12 @@
 
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    // Obsługa wejścia z linku ?kolo=zapisy
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('kolo') === 'zapisy') {
+      state.activeTab = 'wheel';
     }
 
     // Start
