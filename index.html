@@ -393,7 +393,7 @@
           </div>
           <div class="card wine">
             <h3>Remis</h3>
-            <p class="small" style="margin-top:6px">Tyle samo punktów to to samo miejsce, a następne zostaje wolne, np. 11., 11. i 13. O podziale nagród decyduje wtedy większa liczba zwycięstw i wyższych miejsc w etapach, a potem wyższe miejsce w 1. etapie (25.12).</p>
+            <p class="small" style="margin-top:6px">Tyle samo punktów to to samo miejsce, a następne zostaje wolne, np. 11., 11. i 13. O podziale nagród decyduje wtedy większa liczba zwycięstw i wyższych miejsc w etapach (liczą się miejsca 1–10), a potem wyższe miejsce w 1. etapie (25.12).</p>
           </div>
         </aside>
       </section>
@@ -509,7 +509,7 @@
         <div class="card"><h3>Harmonogram i wymagania</h3>
           <p>25–27 grudnia, 3 etapy, 1,5h na dzień/etap.</p><p>Start streama: 19:00. Zawody: 19:30–21:00 (czas polski).</p><p>Sugerowany poziom: minimum 22 lvl.</p><p>Brak przesuwania nagród.</p></div>
         <div class="card"><h3>Punktacja i remisy</h3>
-          <p>TOP 10 etapu: 83, 73, 61, 53, 43, 37, 31, 23, 17, 11 pkt.</p><p>+9 pkt za każdą trofkę na czacie zawodów.</p><p>Remis: to samo miejsce, a następne zostaje wolne. O podziale nagród decyduje większa liczba 1., 2. itd. miejsc, a następnie wyższe miejsce z 1. etapu.</p></div>
+          <p>TOP 10 etapu: 83, 73, 61, 53, 43, 37, 31, 23, 17, 11 pkt.</p><p>+9 pkt za każdą trofkę na czacie zawodów.</p><p>Remis: to samo miejsce, a następne zostaje wolne. O podziale nagród decyduje większa liczba 1., 2. itd. miejsc (liczą się miejsca 1–10 w etapie), a następnie wyższe miejsce z 1. etapu.</p></div>
         <div class="card"><h3>Przekazywanie i dorzucanie nagród</h3>
           <p>Dorzucając nagrodę, napisz, dla kogo ma być. Inaczej trafia do puli Koła Fortuny.</p><p>Jeśli nie chcesz przyjąć nagrody, wskaż konkretnie uczestnika, któremu ją przekazujesz.</p></div>
         <div class="card"><h3>Hasło i poczęstunek</h3>
@@ -878,7 +878,7 @@
         return a.dayPlaces[1] - b.dayPlaces[1];
       });
       // Tyle samo punktów to to samo miejsce, a następne zostają wolne (11, 11, 13).
-      // Kolejność wewnątrz remisu decyduje już tylko o podziale nagród.
+      // Kolejność wewnątrz remisu decyduje już tylko o podziale nagród. Liczą się miejsca 1–10 w etapie, tak jak w regulaminie na stronie.
       sorted.forEach((row, i) => { row.place = i && row.totalPts === sorted[i - 1].totalPts ? sorted[i - 1].place : i + 1; });
       return sorted;
     }
