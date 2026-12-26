@@ -238,7 +238,7 @@
 
     /* ---------- Panel moderatora ---------- */
     .edit td { padding: 5px 6px; } .edit td:first-child { padding-left: 22px; width: 92px; } .edit td:last-child { padding-right: 22px; }
-    .edit input { padding: 7px 9px; } .edit .n { width: 78px; } .edit .nickin { min-width: 170px; }
+    .edit input { padding: 7px 9px; } .edit .n { width: 78px; } .edit .nickin { min-width: 170px; } .edit .tied [data-f=place] { border-color: var(--gold); color: var(--gold-hi); font-weight: 700; }
     .dirty { padding: 10px 14px; border-radius: 10px; background: #6b4a08; color: #ffeec4; font-weight: 600; font-size: 14px; }
     .form-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
     .form-row.wide { grid-template-columns: minmax(0, 1fr) auto; }
@@ -543,7 +543,7 @@
               <h2>Wyniki etapu</h2>
               <div class="seg" id="editSeg" role="group" aria-label="Edytowany etap"><button type="button" data-edit-day="1">Etap 1</button><button type="button" data-edit-day="2">Etap 2</button><button type="button" data-edit-day="3">Etap 3</button></div>
             </div>
-            <p class="muted small">Kolejność wierszy to miejsca w etapie. Wpisz inny numer miejsca albo użyj strzałek, żeby przesunąć gracza.</p>
+            <p class="muted small">Żeby kilku graczy miało to samo miejsce, wpisz im ten sam numer. Następne miejsce zostanie wolne, np. 3, 3, 5. Strzałki przesuwają gracza i rozdzielają remis. Żeby wstawić kogoś między innych, wpisz numer miejsca i kliknij ▲.</p>
             <div class="dirty" id="dirtyNote" hidden></div>
             <div class="table-wrap"><table class="edit"><thead><tr><th class="l">Miejsce</th><th class="l">Nick RF4</th><th class="l">LVL</th><th class="l">Pkt dod.</th><th class="l">Trofki</th><th></th></tr></thead><tbody id="editBody"></tbody></table></div>
             <div class="row between">
@@ -813,7 +813,7 @@
     // =====================================================================
     function cleanRow(r) {
       const lvl = r.lvl === '' || r.lvl === null || r.lvl === undefined || Number.isNaN(Number(r.lvl)) ? null : Number(r.lvl);
-      return { nick: String(r.nick || '').trim(), lvl, extraPoints: Number(r.extraPoints) || 0, trophies: Math.max(0, Number(r.trophies) || 0) };
+      return { nick: String(r.nick || '').trim(), lvl, extraPoints: Number(r.extraPoints) || 0, trophies: Math.max(0, Number(r.trophies) || 0), ...(r.tie ? { tie: true } : {}) };
     }
 
     function normalizeTournament(data) {
@@ -847,8 +847,16 @@
     // =====================================================================
     // KLASYFIKACJA (punkty i kolejność jak w poprzedniej wersji strony, miejsca ex aequo)
     // =====================================================================
-    function scoreRow(row, idx) {
-      const place = PLACE_POINTS[idx] || 0;
+    // Miejsce w etapie wynika z kolejności wierszy. Wiersz z tie dzieli miejsce z poprzednim,
+    // a następne zostają wolne (3, 3, 5).
+    function stagePlaces(rows) {
+      const places = [];
+      rows.forEach((r, i) => places.push(i && r.tie ? places[i - 1] : i + 1));
+      return places;
+    }
+
+    function scoreRow(row, stagePlace) {
+      const place = PLACE_POINTS[stagePlace - 1] || 0;
       const bonus = row.trophies * TROPHY_POINTS + row.extraPoints;
       return { place, bonus, total: place + bonus };
     }
@@ -856,19 +864,20 @@
     function computeOverallStandings(days) {
       const map = new Map();
       [1, 2, 3].forEach((day) => {
+        const places = stagePlaces(days[day] || []);
         (days[day] || []).forEach((entry, idx) => {
           const nick = (entry.nick || '').trim() || `Gracz #${idx + 1}`;
           const key = normalizeNick(nick);
-          const { total } = scoreRow(entry, idx);
+          const { total } = scoreRow(entry, places[idx]);
           if (!map.has(key)) {
             map.set(key, { key, nick, dayPts: { 1: 0, 2: 0, 3: 0 }, dayPlaces: { 1: 99, 2: 99, 3: 99 }, trophies: 0, totalPts: 0, placeCounts: Array(11).fill(0) });
           }
           const row = map.get(key);
           row.dayPts[day] += total;
-          row.dayPlaces[day] = Math.min(row.dayPlaces[day], idx + 1);
+          row.dayPlaces[day] = Math.min(row.dayPlaces[day], places[idx]);
           row.trophies += entry.trophies;
           row.totalPts += total;
-          if (idx < 10) row.placeCounts[idx + 1] += 1;
+          if (places[idx] <= 10) row.placeCounts[places[idx]] += 1;
         });
       });
       const sorted = Array.from(map.values()).sort((a, b) => {
@@ -964,8 +973,8 @@
       const scan = mode === 'lowlvl_day' ? [source === 'all' ? currentDay : Number(source)] : source === 'all' ? [1, 2, 3] : [Number(source)];
       const seen = new Set(existingNicks.map(normalizeNick));
       const out = [];
-      scan.forEach((day) => (days[day] || []).forEach((r, idx) => {
-        if (mode === 'lowlvl_day' && (idx < 10 || r.lvl === null || r.lvl > 29)) return;
+      scan.forEach((day) => (days[day] || []).forEach((r, idx, rows) => {
+        if (mode === 'lowlvl_day' && (stagePlaces(rows)[idx] <= 10 || r.lvl === null || r.lvl > 29)) return;
         const key = normalizeNick(r.nick);
         if (r.nick.length < 2 || r.nick.length > 28 || seen.has(key)) return;
         seen.add(key);
@@ -1495,10 +1504,12 @@
       const q = normalizeNick(state.search);
       const overall = state.view === 'overall';
       const standings = overall ? computeOverallStandings(days) : [];
-      // W etapie miejsce to kolejność z gry. Ex aequo dotyczy sumy punktów w klasyfikacji ogólnej.
-      const rows = (overall ? standings : days[state.view]).map((row, i) => ({ i, row, nick: row.nick, place: overall ? row.place : i + 1 }));
-      const top = rows.filter((r) => r.i < TOP_LIMIT || (overall && r.place <= TOP_LIMIT && r.row.totalPts > 0));
-      const lastOfTop10 = rows.filter((r) => r.i < 10 || (overall && r.place <= 10 && r.row.totalPts > 0)).length - 1;
+      // W etapie miejsca wpisuje moderator, w klasyfikacji ogólnej wynikają z sumy punktów
+      const places = overall ? standings.map((r) => r.place) : stagePlaces(days[state.view]);
+      const rows = (overall ? standings : days[state.view]).map((row, i) => ({ i, row, nick: row.nick, place: places[i] }));
+      const upTo = (n) => rows.filter((r) => r.i < n || (r.place <= n && (!overall || r.row.totalPts > 0)));
+      const top = upTo(TOP_LIMIT);
+      const lastOfTop10 = upTo(10).length - 1;
       const found = q ? rows.filter((r) => normalizeNick(r.nick).includes(q)) : rows;
       const visible = state.showAll || q ? found : top;
 
@@ -1523,7 +1534,7 @@
         }).join('')}</tbody>`;
       } else {
         html = `<thead><tr><th class="l">Miejsce</th><th class="l">Gracz</th><th class="wide">LVL</th><th class="wide">Za miejsce</th><th class="wide">Trofki</th><th class="wide">Bonus</th><th>Razem</th></tr></thead><tbody>${visible.map(({ i, row, place }) => {
-          const p = scoreRow(row, i);
+          const p = scoreRow(row, place);
           return `<tr class="pick${i === lastOfTop10 && !q ? ' cut' : ''}" data-player="${escapeHtml(row.nick)}"><td class="l">${placeBadge(place)}</td><td class="l">${nickButton(row.nick)}<span class="sub">${row.lvl === null ? '' : `lvl ${row.lvl}, `}${p.place} za miejsce, trofki: ${row.trophies}</span></td><td class="wide">${row.lvl ?? '–'}</td><td class="wide">${p.place}</td><td class="wide">${row.trophies}</td><td class="wide">${p.bonus >= 0 ? '+' : ''}${p.bonus}</td><td class="total">${p.total}</td></tr>`;
         }).join('')}</tbody>`;
       }
@@ -1572,8 +1583,9 @@
         <div class="table-wrap" style="margin:18px -24px"><table><thead><tr><th class="l">Etap</th><th>Miejsce</th><th>Za miejsce</th><th>Bonus</th><th>Razem</th></tr></thead><tbody>${[1, 2, 3].map((d) => {
           const i = days[d].findIndex((r) => normalizeNick(r.nick) === key);
           if (i < 0) return `<tr><td class="l">${d}</td><td colspan="4" class="muted">${days[d].length ? 'nie brał udziału' : 'jeszcze bez wyników'}</td></tr>`;
-          const p = scoreRow(days[d][i], i);
-          return `<tr><td class="l">${d}</td><td>${i + 1}.</td><td>${p.place}</td><td>${p.bonus >= 0 ? '+' : ''}${p.bonus}</td><td class="total">${row.dayPts[d]}</td></tr>`;
+          const place = stagePlaces(days[d])[i];
+          const p = scoreRow(days[d][i], place);
+          return `<tr><td class="l">${d}</td><td>${place}.</td><td>${p.place}</td><td>${p.bonus >= 0 ? '+' : ''}${p.bonus}</td><td class="total">${row.dayPts[d]}</td></tr>`;
         }).join('')}</tbody></table></div>
         <p>${gap}</p>
         ${wins.length ? `<p class="small muted" style="margin-top:10px">Wylosowane: ${wins.map((w) => escapeHtml(w.prize)).join(', ')}.</p>` : ''}
@@ -1697,21 +1709,67 @@
 
     function renderEditor() {
       document.querySelectorAll('#editSeg button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.editDay) === draft.day)));
-      $('editBody').innerHTML = draft.rows.map((r, i) => `<tr>
-        <td class="l"><input class="n" type="number" min="1" max="${draft.rows.length}" value="${i + 1}" data-i="${i}" data-f="place" aria-label="Miejsce" /></td>
+      const places = stagePlaces(draft.rows);
+      const last = draft.rows.length - 1;
+      const shared = (i) => places[i] === places[i - 1] || places[i] === places[i + 1];
+      $('editBody').innerHTML = draft.rows.map((r, i) => `<tr class="${shared(i) ? 'tied' : ''}">
+        <td class="l"><input class="n" type="number" min="1" max="${draft.rows.length}" value="${places[i]}" data-i="${i}" data-f="place" aria-label="Miejsce${shared(i) ? ' ex aequo' : ''}" /></td>
         <td class="l"><input class="nickin" type="text" maxlength="28" value="${escapeHtml(r.nick)}" data-i="${i}" data-f="nick" aria-label="Nick" /></td>
         <td class="l"><input class="n" type="number" min="1" max="100" value="${r.lvl ?? ''}" placeholder="–" data-i="${i}" data-f="lvl" aria-label="LVL" /></td>
         <td class="l"><input class="n" type="number" value="${r.extraPoints}" data-i="${i}" data-f="extraPoints" aria-label="Punkty dodatkowe" /></td>
         <td class="l"><input class="n" type="number" min="0" max="50" value="${r.trophies}" data-i="${i}" data-f="trophies" aria-label="Trofki" /></td>
-        <td style="white-space:nowrap"><button type="button" class="btn mini" data-i="${i}" data-row="up" aria-label="W górę" ${i ? '' : 'disabled'}>▲</button> <button type="button" class="btn mini" data-i="${i}" data-row="down" aria-label="W dół" ${i < draft.rows.length - 1 ? '' : 'disabled'}>▼</button> <button type="button" class="btn mini" data-i="${i}" data-row="del">Usuń</button></td></tr>`).join('')
+        <td style="white-space:nowrap"><button type="button" class="btn mini" data-i="${i}" data-row="up" aria-label="W górę" ${i || shared(i) ? '' : 'disabled'}>▲</button> <button type="button" class="btn mini" data-i="${i}" data-row="down" aria-label="W dół" ${i < last || shared(i) ? '' : 'disabled'}>▼</button> <button type="button" class="btn mini" data-i="${i}" data-row="del">Usuń</button></td></tr>`).join('')
         || '<tr><td colspan="6" class="empty" style="text-align:center">W tym etapie nie ma jeszcze graczy. Dodaj ich tutaj albo wklej listę poniżej.</td></tr>';
       renderDraftNote();
     }
 
-    function moveRow(from, to) {
-      const target = Math.min(draft.rows.length - 1, Math.max(0, to));
-      if (target !== from) draft.rows.splice(target, 0, draft.rows.splice(from, 1)[0]);
+    // Edytor pracuje na grupach: jedna grupa to gracze z tym samym miejscem
+    function pullRow(i) {
+      const groups = [];
+      draft.rows.forEach((r, k) => { if (k && r.tie) groups[groups.length - 1].push(r); else groups.push([r]); });
+      const row = draft.rows[i];
+      const at = groups.findIndex((g) => g.includes(row));
+      const wasShared = groups[at].length > 1;
+      groups[at] = groups[at].filter((r) => r !== row);
+      if (!wasShared) groups.splice(at, 1);
+      return { groups, at, row, wasShared };
+    }
+
+    function putGroups(groups) {
+      groups.forEach((g) => g.forEach((r, k) => { if (k) r.tie = true; else delete r.tie; }));
+      draft.rows = groups.flat();
       touchDraft(true);
+    }
+
+    // Strzałka mija całą sąsiednią grupę, a gracza z remisu stawia tuż nad pozostałymi albo tuż pod nimi
+    function moveRow(i, step) {
+      const { groups, at, row, wasShared } = pullRow(i);
+      groups.splice(wasShared ? at + (step > 0 ? 1 : 0) : Math.max(0, at + step), 0, [row]);
+      putGroups(groups);
+    }
+
+    // Wpisany numer: zajęte miejsce daje ex aequo, wolne przenosi gracza w to miejsce tabeli
+    function setPlace(i, want) {
+      const before = stagePlaces(draft.rows);
+      if (!(want >= 1) || want === before[i]) return renderEditor();
+      const placeOf = new Map(draft.rows.map((r, k) => [r, before[k]]));
+      const { groups, row } = pullRow(i);
+      const same = groups.find((g) => placeOf.get(g[0]) === want);
+      if (same) same.push(row);
+      else {
+        const next = groups.findIndex((g) => placeOf.get(g[0]) > want);
+        groups.splice(next < 0 ? groups.length : next, 0, [row]);
+      }
+      putGroups(groups);
+      const now = draft.rows.indexOf(row);
+      const place = stagePlaces(draft.rows)[now];
+      const name = (r) => r.nick.trim() || 'gracz bez nicku';
+      if (same) {
+        const rest = same.filter((r) => r !== row).map(name);
+        toast(`${name(row)}: ${place}. miejsce ex aequo z: ${rest.slice(0, 3).join(', ')}${rest.length > 3 ? ` i ${rest.length - 3} innymi` : ''}.`);
+      } else if (place !== want) toast(`${name(row)} ma ${place}. miejsce, bo ${want}. ${want > draft.rows.length ? 'nie istnieje w tym etapie' : 'zostaje wolne po remisie'}.`);
+      // Tabela narysowała się od nowa, więc oddajemy kursor do tego samego gracza
+      setTimeout(() => { if (document.activeElement === document.body) $('editBody').querySelector(`[data-i="${now}"][data-f="nick"]`)?.focus(); }, 0);
     }
 
     // Powtórzony nick w jednym etapie zsumowałby dwa miejsca, więc pytamy, zanim to zapiszemy
@@ -1884,7 +1942,7 @@
       const day = Number(params.get('etap')) || latestDay(days) || 1;
       const rows = OBS === 'generalka'
         ? computeOverallStandings(days).filter((r, i) => i < 10 || (r.place <= 10 && r.totalPts > 0)).slice(0, 12).map((r) => ({ nick: r.nick, pts: r.totalPts, place: r.place }))
-        : (days[day] || []).slice(0, 10).map((r, i) => ({ nick: r.nick, pts: scoreRow(r, i).total, place: i + 1 }));
+        : (days[day] || []).map((r, i, all) => { const place = stagePlaces(all)[i]; return { nick: r.nick, pts: scoreRow(r, place).total, place }; }).filter((r, i) => i < 10 || r.place <= 10).slice(0, 12);
       box.innerHTML = `<div class="ov${rows.length > 10 ? ' tight' : ''}"><div class="knit"></div><div class="head"><h2>${OBS === 'generalka' ? 'Klasyfikacja ogólna' : `Etap ${day}`}</h2><span class="muted">TOP 10</span></div><table><tbody>${rows.map((r) => `<tr><td class="l">${placeBadge(r.place)}</td><td class="l"><strong>${escapeHtml(r.nick)}</strong></td><td class="total">${r.pts} pkt</td></tr>`).join('') || '<tr><td colspan="3" class="empty" style="text-align:center">Czekamy na wyniki</td></tr>'}</tbody></table></div>`;
     }
 
@@ -2081,10 +2139,10 @@
         draft.rows[i][f] = f === 'nick' ? e.target.value : f === 'lvl' ? (e.target.value === '' ? null : Number(e.target.value)) : Number(e.target.value) || 0;
         touchDraft(false);
       });
-      $('editBody').addEventListener('change', (e) => { if (e.target.dataset.f === 'place') moveRow(Number(e.target.dataset.i), (parseInt(e.target.value, 10) || 1) - 1); });
+      $('editBody').addEventListener('change', (e) => { if (e.target.dataset.f === 'place') setPlace(Number(e.target.dataset.i), parseInt(e.target.value, 10)); });
       delegate('editBody', 'data-row', (b) => {
         const i = Number(b.dataset.i);
-        if (b.dataset.row === 'del') { draft.rows.splice(i, 1); touchDraft(true); } else moveRow(i, i + (b.dataset.row === 'up' ? -1 : 1));
+        if (b.dataset.row === 'del') putGroups(pullRow(i).groups); else moveRow(i, b.dataset.row === 'up' ? -1 : 1);
       });
       click('addRowBtn', () => {
         draft.rows.push({ nick: '', lvl: null, extraPoints: 0, trophies: 0 });
