@@ -194,7 +194,7 @@
     .empty strong { display: block; margin-bottom: 6px; font: 400 21px var(--display); color: var(--cream); }
 
     /* ---------- Podium ---------- */
-    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; margin-bottom: 20px; }
+    .podium { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; align-items: end; margin-bottom: 20px; }
     .podium button { display: block; width: 100%; padding: 22px 14px 16px; border: 1px solid var(--line); border-bottom: 5px solid var(--red); border-radius: 14px 14px 0 0; background: var(--pine-800); color: inherit; font: inherit; text-align: center; cursor: pointer; }
     .podium button:hover { border-color: var(--gold); }
     .podium .p-1 { padding: 34px 14px 30px; background: linear-gradient(180deg, #6c1626, var(--wine-800)); border-bottom-color: var(--gold); }
@@ -203,6 +203,7 @@
     .podium .p-1 .ball { width: 60px; height: 60px; font-size: 25px; }
     .podium .who { display: block; margin-top: 12px; font: 400 21px var(--display); overflow-wrap: anywhere; }
     .podium .p-1 .who { font-size: 27px; }
+    .podium.many { gap: 8px; } .podium.many button { padding-inline: 8px; } .podium.many .who { font-size: 17px; } .podium.many .p-1 .who { font-size: 20px; } .podium.many .win { min-height: 3.2em; }
     .podium .pts { display: block; font-weight: 700; color: var(--gold-hi); }
     .podium .win { display: block; margin-top: 4px; font-size: 13px; color: var(--cream-dim); }
 
@@ -278,6 +279,7 @@
     .ov { max-width: 620px; border-radius: 16px; overflow: hidden; background: var(--pine-900); border: 2px solid var(--gold); }
     .ov .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 18px 8px; }
     .ov table td { padding: 7px 10px; font-size: 18px; } .ov td:first-child { padding-left: 18px; width: 60px; } .ov td:last-child { padding-right: 18px; }
+    .ov.tight table td { padding-block: 3px; font-size: 17px; } /* remis na 10. miejscu: 11-12 wierszy w tym samym oknie OBS */
     .ov.count { display: inline-block; max-width: none; text-align: center; }
     .ov.count .in { padding: 14px 30px 20px; } .ov.count .t { font: 400 60px/1.1 var(--display); color: var(--gold-hi); font-variant-numeric: tabular-nums; }
     .ov-wheel { max-width: 720px; margin: 0 auto; } .ov-wheel .wheel { max-width: 640px; margin-top: 84px; }
@@ -391,7 +393,7 @@
           </div>
           <div class="card wine">
             <h3>Remis</h3>
-            <p class="small" style="margin-top:6px">Najpierw decyduje większa liczba zwycięstw i wyższych miejsc w etapach, a potem wyższe miejsce w 1. etapie (25.12).</p>
+            <p class="small" style="margin-top:6px">Tyle samo punktów to to samo miejsce, a następne zostaje wolne, np. 11., 11. i 13. O podziale nagród decyduje wtedy większa liczba zwycięstw i wyższych miejsc w etapach, a potem wyższe miejsce w 1. etapie (25.12).</p>
           </div>
         </aside>
       </section>
@@ -507,7 +509,7 @@
         <div class="card"><h3>Harmonogram i wymagania</h3>
           <p>25–27 grudnia, 3 etapy, 1,5h na dzień/etap.</p><p>Start streama: 19:00. Zawody: 19:30–21:00 (czas polski).</p><p>Sugerowany poziom: minimum 22 lvl.</p><p>Brak przesuwania nagród.</p></div>
         <div class="card"><h3>Punktacja i remisy</h3>
-          <p>TOP 10 etapu: 83, 73, 61, 53, 43, 37, 31, 23, 17, 11 pkt.</p><p>+9 pkt za każdą trofkę na czacie zawodów.</p><p>Remis: decyduje większa liczba 1., 2. itd. miejsc, a następnie wyższe miejsce z 1. etapu.</p></div>
+          <p>TOP 10 etapu: 83, 73, 61, 53, 43, 37, 31, 23, 17, 11 pkt.</p><p>+9 pkt za każdą trofkę na czacie zawodów.</p><p>Remis: to samo miejsce, a następne zostaje wolne. O podziale nagród decyduje większa liczba 1., 2. itd. miejsc, a następnie wyższe miejsce z 1. etapu.</p></div>
         <div class="card"><h3>Przekazywanie i dorzucanie nagród</h3>
           <p>Dorzucając nagrodę, napisz, dla kogo ma być. Inaczej trafia do puli Koła Fortuny.</p><p>Jeśli nie chcesz przyjąć nagrody, wskaż konkretnie uczestnika, któremu ją przekazujesz.</p></div>
         <div class="card"><h3>Hasło i poczęstunek</h3>
@@ -842,7 +844,7 @@
     }
 
     // =====================================================================
-    // KLASYFIKACJA (te same zasady co w poprzedniej wersji strony)
+    // KLASYFIKACJA (punkty i kolejność jak w poprzedniej wersji strony, miejsca ex aequo)
     // =====================================================================
     function scoreRow(row, idx) {
       const place = PLACE_POINTS[idx] || 0;
@@ -868,13 +870,17 @@
           if (idx < 10) row.placeCounts[idx + 1] += 1;
         });
       });
-      return Array.from(map.values()).sort((a, b) => {
+      const sorted = Array.from(map.values()).sort((a, b) => {
         if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
         for (let p = 1; p <= 10; p++) {
           if (b.placeCounts[p] !== a.placeCounts[p]) return b.placeCounts[p] - a.placeCounts[p];
         }
         return a.dayPlaces[1] - b.dayPlaces[1];
       });
+      // Tyle samo punktów to to samo miejsce, a następne zostają wolne (11, 11, 13).
+      // Kolejność wewnątrz remisu decyduje już tylko o podziale nagród.
+      sorted.forEach((row, i) => { row.place = i && row.totalPts === sorted[i - 1].totalPts ? sorted[i - 1].place : i + 1; });
+      return sorted;
     }
 
     const playedDays = (days) => [1, 2, 3].filter((d) => days[d].length);
@@ -885,7 +891,7 @@
       const played = playedDays(days);
       if (played.length < 2) return null;
       const before = computeOverallStandings({ ...days, [played[played.length - 1]]: [] });
-      return new Map(before.map((row, i) => [row.key, i + 1]));
+      return new Map(before.map((row) => [row.key, row.place]));
     }
 
     // =====================================================================
@@ -1425,7 +1431,7 @@
     // =====================================================================
     // WYNIKI
     // =====================================================================
-    const placeBadge = (i) => (i < 10 ? `<span class="ball p${i + 1}">${i + 1}</span>` : `<span class="place">${i + 1}</span>`);
+    const placeBadge = (place) => (place <= 10 ? `<span class="ball p${place}">${place}</span>` : `<span class="place">${place}</span>`);
     const nickButton = (nick) => `<button type="button" class="nick" data-player="${escapeHtml(nick)}">${escapeHtml(nick)}</button>`;
 
     function moveMark(prev, key, rank) {
@@ -1449,13 +1455,16 @@
       const q = normalizeNick(state.search);
       const overall = state.view === 'overall';
       const standings = overall ? computeOverallStandings(days) : [];
-      const rows = overall ? standings.map((row, i) => ({ i, row, nick: row.nick })) : days[state.view].map((row, i) => ({ i, row, nick: row.nick }));
+      // W etapie miejsce to kolejność z gry. Ex aequo dotyczy sumy punktów w klasyfikacji ogólnej.
+      const rows = (overall ? standings : days[state.view]).map((row, i) => ({ i, row, nick: row.nick, place: overall ? row.place : i + 1 }));
+      const top = rows.filter((r) => r.i < TOP_LIMIT || (overall && r.place <= TOP_LIMIT && r.row.totalPts > 0));
+      const lastOfTop10 = rows.filter((r) => r.i < 10 || (overall && r.place <= 10 && r.row.totalPts > 0)).length - 1;
       const found = q ? rows.filter((r) => normalizeNick(r.nick).includes(q)) : rows;
-      const visible = state.showAll || q ? found : found.slice(0, TOP_LIMIT);
+      const visible = state.showAll || q ? found : top;
 
       $('tableTitle').textContent = overall ? 'Klasyfikacja ogólna' : `Etap ${state.view}, ${STAGES[state.view - 1].date}`;
       $('tableNote').textContent = overall
-        ? 'Suma punktów z rozegranych etapów. TOP 10 dostaje nagrody główne. Kliknij gracza, żeby zobaczyć szczegóły.'
+        ? 'Suma punktów z rozegranych etapów. Tyle samo punktów to to samo miejsce. TOP 10 dostaje nagrody główne. Kliknij gracza, żeby zobaczyć szczegóły.'
         : 'Punkty za miejsce (TOP 10), +9 pkt za każdą trofkę i punkty dodatkowe.';
 
       let html;
@@ -1467,26 +1476,29 @@
         html = '<tbody><tr><td class="empty" colspan="8" style="text-align:center"><strong>Nie ma takiego nicku</strong>Sprawdź pisownię albo wybierz inny etap.</td></tr></tbody>';
       } else if (overall) {
         const prev = previousRanks(days);
-        html = `<thead><tr><th class="l">Miejsce</th><th class="l">Gracz</th><th class="wide">Etap 1</th><th class="wide">Etap 2</th><th class="wide">Etap 3</th><th class="wide">Trofki</th><th>Suma</th><th class="l wide">Nagroda</th></tr></thead><tbody>${visible.map(({ i, row }) => {
+        html = `<thead><tr><th class="l">Miejsce</th><th class="l">Gracz</th><th class="wide">Etap 1</th><th class="wide">Etap 2</th><th class="wide">Etap 3</th><th class="wide">Trofki</th><th>Suma</th><th class="l wide">Nagroda</th></tr></thead><tbody>${visible.map(({ i, row, place }) => {
           const prize = MAIN_PRIZES[i] || '';
           const pts = (d) => (days[d].length ? row.dayPts[d] : '–');
-          return `<tr class="pick${i === 9 && !q ? ' cut' : ''}" data-player="${escapeHtml(row.nick)}"><td class="l">${placeBadge(i)}</td><td class="l">${nickButton(row.nick)}${moveMark(prev, row.key, i + 1)}<span class="sub">${playedDays(days).map(pts).join(' + ')} pkt, trofki: ${row.trophies}${prize ? `<br>${escapeHtml(prize)}` : ''}</span></td><td class="wide">${pts(1)}</td><td class="wide">${pts(2)}</td><td class="wide">${pts(3)}</td><td class="wide">${row.trophies}</td><td class="total">${row.totalPts}</td><td class="l prize wide">${escapeHtml(prize || (i < 20 ? 'udział w losowaniach' : ''))}</td></tr>`;
+          return `<tr class="pick${i === lastOfTop10 && !q ? ' cut' : ''}" data-player="${escapeHtml(row.nick)}"><td class="l">${placeBadge(place)}</td><td class="l">${nickButton(row.nick)}${moveMark(prev, row.key, place)}<span class="sub">${playedDays(days).map(pts).join(' + ')} pkt, trofki: ${row.trophies}${prize ? `<br>${escapeHtml(prize)}` : ''}</span></td><td class="wide">${pts(1)}</td><td class="wide">${pts(2)}</td><td class="wide">${pts(3)}</td><td class="wide">${row.trophies}</td><td class="total">${row.totalPts}</td><td class="l prize wide">${escapeHtml(prize || (place <= 20 ? 'udział w losowaniach' : ''))}</td></tr>`;
         }).join('')}</tbody>`;
       } else {
-        html = `<thead><tr><th class="l">Miejsce</th><th class="l">Gracz</th><th class="wide">LVL</th><th class="wide">Za miejsce</th><th class="wide">Trofki</th><th class="wide">Bonus</th><th>Razem</th></tr></thead><tbody>${visible.map(({ i, row }) => {
+        html = `<thead><tr><th class="l">Miejsce</th><th class="l">Gracz</th><th class="wide">LVL</th><th class="wide">Za miejsce</th><th class="wide">Trofki</th><th class="wide">Bonus</th><th>Razem</th></tr></thead><tbody>${visible.map(({ i, row, place }) => {
           const p = scoreRow(row, i);
-          return `<tr class="pick${i === 9 && !q ? ' cut' : ''}" data-player="${escapeHtml(row.nick)}"><td class="l">${placeBadge(i)}</td><td class="l">${nickButton(row.nick)}<span class="sub">${row.lvl === null ? '' : `lvl ${row.lvl}, `}${p.place} za miejsce, trofki: ${row.trophies}</span></td><td class="wide">${row.lvl ?? '–'}</td><td class="wide">${p.place}</td><td class="wide">${row.trophies}</td><td class="wide">${p.bonus >= 0 ? '+' : ''}${p.bonus}</td><td class="total">${p.total}</td></tr>`;
+          return `<tr class="pick${i === lastOfTop10 && !q ? ' cut' : ''}" data-player="${escapeHtml(row.nick)}"><td class="l">${placeBadge(place)}</td><td class="l">${nickButton(row.nick)}<span class="sub">${row.lvl === null ? '' : `lvl ${row.lvl}, `}${p.place} za miejsce, trofki: ${row.trophies}</span></td><td class="wide">${row.lvl ?? '–'}</td><td class="wide">${p.place}</td><td class="wide">${row.trophies}</td><td class="wide">${p.bonus >= 0 ? '+' : ''}${p.bonus}</td><td class="total">${p.total}</td></tr>`;
         }).join('')}</tbody>`;
       }
       $('resultsTable').innerHTML = html;
       $('tableMeta').textContent = rows.length ? `Widać ${visible.length} z ${found.length} ${plural(found.length, 'gracza', 'graczy', 'graczy')}` : '';
-      $('expandBtn').hidden = Boolean(q) || rows.length <= TOP_LIMIT;
+      $('expandBtn').hidden = Boolean(q) || rows.length <= top.length;
       $('expandBtn').textContent = state.showAll ? `Zwiń do TOP ${TOP_LIMIT}` : `Pokaż wszystkich (${rows.length})`;
 
       const showPodium = overall && !q && standings.length >= 3 && standings[0].totalPts > 0;
       $('podium').hidden = !showPodium;
       if (showPodium) {
-        $('podium').innerHTML = [1, 0, 2].map((i) => `<button type="button" class="p-${i + 1}" data-player="${escapeHtml(standings[i].nick)}"><span class="ball p${i + 1}">${i + 1}</span><span class="who">${escapeHtml(standings[i].nick)}</span><span class="pts">${standings[i].totalPts} pkt</span><span class="win">${escapeHtml(MAIN_PRIZES[i])}</span></button>`).join('');
+        const best = standings.filter((r) => r.place <= 3).slice(0, 5);
+        $('podium').style.setProperty('--cols', best.length);
+        $('podium').classList.toggle('many', best.length > 3);
+        $('podium').innerHTML = [1, 0, 2, 3, 4].filter((i) => best[i]).map((i) => { const r = best[i]; return `<button type="button" class="p-${r.place}" data-player="${escapeHtml(r.nick)}"><span class="ball p${r.place}">${r.place}</span><span class="who">${escapeHtml(r.nick)}</span><span class="pts">${r.totalPts} pkt</span><span class="win">${escapeHtml(MAIN_PRIZES[i])}</span></button>`; }).join('');
       }
     }
 
@@ -1497,21 +1509,25 @@
       const idx = standings.findIndex((r) => r.key === key);
       if (idx < 0) return;
       const row = standings[idx];
-      const rank = idx + 1;
+      const rank = row.place;
+      const tied = standings.some((r) => r !== row && r.place === rank);
       const lvl = [3, 2, 1].map((d) => days[d].find((r) => normalizeNick(r.nick) === key)?.lvl).find((v) => v !== null && v !== undefined);
       const pts = (n) => `${n} ${plural(Math.abs(n), 'punkt', 'punkty', 'punktów')}`;
       let gap;
       if (rank <= 10) {
-        const next = standings[10];
-        gap = `Teraz to miejsce daje: <strong>${escapeHtml(MAIN_PRIZES[idx])}</strong> i bilet 5h na morze.${next ? ` Przewaga nad 11. miejscem: ${pts(row.totalPts - next.totalPts)}.` : ''}`;
+        const next = standings.find((r) => r.place > 10);
+        const tieRule = 'Przy remisie o nagrodzie decydują wyższe miejsca w etapach.';
+        gap = MAIN_PRIZES[idx]
+          ? `Teraz ${tied ? 'nagroda to' : 'to miejsce daje'}: <strong>${escapeHtml(MAIN_PRIZES[idx])}</strong> i bilet 5h na morze.${tied ? ` ${tieRule}` : ''}`
+          : `${tieRule} Nagród głównych jest ${MAIN_PRIZES.length} i teraz ostatnia z nich przypada komuś innemu z tego miejsca.`;
+        if (next) gap += ` Przewaga nad ${next.place}. miejscem: ${pts(row.totalPts - next.totalPts)}.`;
       } else {
-        const missing = standings[9].totalPts - row.totalPts;
-        gap = missing ? `Do TOP 10 brakuje: <strong>${pts(missing)}</strong>.` : 'Tyle samo punktów co 10. miejsce. O kolejności decydują zasady remisu.';
+        gap = `Do TOP 10 brakuje: <strong>${pts(standings[9].totalPts - row.totalPts)}</strong>.`;
       }
       const wins = validDraws().filter((d) => d.winners.some((w) => normalizeNick(w) === key));
       $('playerBody').innerHTML = `
-        <div class="row between"><h2 id="playerName">${escapeHtml(row.nick)}</h2>${placeBadge(idx)}</div>
-        <p class="muted" style="margin-top:4px">${rank}. miejsce w klasyfikacji ogólnej${lvl === undefined ? '' : `, lvl ${lvl}`} ${moveMark(previousRanks(days), key, rank)}</p>
+        <div class="row between"><h2 id="playerName">${escapeHtml(row.nick)}</h2>${placeBadge(rank)}</div>
+        <p class="muted" style="margin-top:4px">${rank}. miejsce${tied ? ' ex aequo' : ''} w klasyfikacji ogólnej${lvl === undefined ? '' : `, lvl ${lvl}`} ${moveMark(previousRanks(days), key, rank)}</p>
         <div class="stats"><div><b>${row.totalPts}</b>${plural(row.totalPts, 'punkt', 'punkty', 'punktów')}</div><div><b>${row.trophies}</b>${plural(row.trophies, 'trofka', 'trofki', 'trofek')}</div><div><b>${wins.length}</b>${plural(wins.length, 'wylosowana nagroda', 'wylosowane nagrody', 'wylosowanych nagród')}</div></div>
         <div class="table-wrap" style="margin:18px -24px"><table><thead><tr><th class="l">Etap</th><th>Miejsce</th><th>Za miejsce</th><th>Bonus</th><th>Razem</th></tr></thead><tbody>${[1, 2, 3].map((d) => {
           const i = days[d].findIndex((r) => normalizeNick(r.nick) === key);
@@ -1594,7 +1610,7 @@
     }
 
     function renderPrizes() {
-      $('mainPrizes').innerHTML = MAIN_PRIZES.map((p, i) => `<li>${placeBadge(i)}<strong>${escapeHtml(p)}</strong></li>`).join('');
+      $('mainPrizes').innerHTML = MAIN_PRIZES.map((p, i) => `<li>${placeBadge(i + 1)}<strong>${escapeHtml(p)}</strong></li>`).join('');
       $('poolSummary').textContent = state.t.prizePool.length ? `${state.t.prizePool.join(', ')}.` : 'Zeiman Bird 2, Beluga Narga 4000, Beluga Natora 4000, Rod Pod i inne.';
     }
 
@@ -1820,9 +1836,9 @@
       const { days } = state.t;
       const day = Number(params.get('etap')) || latestDay(days) || 1;
       const rows = OBS === 'generalka'
-        ? computeOverallStandings(days).map((r) => ({ nick: r.nick, pts: r.totalPts }))
-        : (days[day] || []).map((r, i) => ({ nick: r.nick, pts: scoreRow(r, i).total }));
-      box.innerHTML = `<div class="ov"><div class="knit"></div><div class="head"><h2>${OBS === 'generalka' ? 'Klasyfikacja ogólna' : `Etap ${day}`}</h2><span class="muted">TOP 10</span></div><table><tbody>${rows.slice(0, 10).map((r, i) => `<tr><td class="l">${placeBadge(i)}</td><td class="l"><strong>${escapeHtml(r.nick)}</strong></td><td class="total">${r.pts} pkt</td></tr>`).join('') || '<tr><td colspan="3" class="empty" style="text-align:center">Czekamy na wyniki</td></tr>'}</tbody></table></div>`;
+        ? computeOverallStandings(days).filter((r, i) => i < 10 || (r.place <= 10 && r.totalPts > 0)).slice(0, 12).map((r) => ({ nick: r.nick, pts: r.totalPts, place: r.place }))
+        : (days[day] || []).slice(0, 10).map((r, i) => ({ nick: r.nick, pts: scoreRow(r, i).total, place: i + 1 }));
+      box.innerHTML = `<div class="ov${rows.length > 10 ? ' tight' : ''}"><div class="knit"></div><div class="head"><h2>${OBS === 'generalka' ? 'Klasyfikacja ogólna' : `Etap ${day}`}</h2><span class="muted">TOP 10</span></div><table><tbody>${rows.map((r) => `<tr><td class="l">${placeBadge(r.place)}</td><td class="l"><strong>${escapeHtml(r.nick)}</strong></td><td class="total">${r.pts} pkt</td></tr>`).join('') || '<tr><td colspan="3" class="empty" style="text-align:center">Czekamy na wyniki</td></tr>'}</tbody></table></div>`;
     }
 
     function initOverlay() {
