@@ -221,7 +221,7 @@
     .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; border: 1px solid transparent; background: rgba(0, 0, 0, .3); color: var(--cream); font: 500 13px var(--text); }
     .chip.half { color: var(--cream-dim); border-style: dashed; border-color: var(--line); }
     button.chip { cursor: pointer; } button.chip:hover { background: var(--red); }
-    .list { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
+    .list { list-style: none; margin: 0; padding: 0 10px 0 0; max-height: 300px; overflow-y: auto; }
     .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
     .list li:last-child { border-bottom: 0; }
     .list .void { text-decoration: line-through; opacity: .55; }
@@ -428,6 +428,7 @@
               <div class="field"><label for="prizeSelect">Losowana nagroda z puli</label><select id="prizeSelect"></select></div>
               <button type="button" class="btn red big" id="spinBtn">Zakręć kołem</button>
             </div>
+            <label class="row small" style="gap:8px;font-weight:600"><input type="checkbox" id="smallPrize" style="width:auto" /> Mała nagroda (obniża szanse tylko na małe)</label>
             <div class="row">
               <label for="multiCount">Drobnostki, ile osób:</label>
               <input id="multiCount" type="number" min="1" max="50" value="10" style="width:80px" />
@@ -589,7 +590,7 @@
               </div>
               <div class="card stack">
                 <h2>Szanse po wygranej</h2>
-                <p class="muted small">Każda wygrana w kole mnoży szanse gracza przez współczynnik. Przy 0,50 po jednej wygranej ma połowę, po dwóch ćwierć. Drobnostki nie zmniejszają szans.</p>
+                <p class="muted small">Wygrana obniża szanse na nagrody tej samej i niższej rangi: duża na duże i małe, mała tylko na małe. Drobnostki są zawsze małe, a nagroda z koła jest duża, chyba że zaznaczysz „Mała nagroda”. Każda wygrana mnoży szanse przez współczynnik: przy 0,50 po jednej gracz ma połowę, po dwóch ćwierć.</p>
                 <div class="row"><label for="decayRange">Współczynnik: <span id="decayValue">0,50</span></label><input type="range" id="decayRange" min="0.3" max="0.9" step="0.05" /></div>
                 <button type="button" class="btn" id="resetWinsBtn">Wyrównaj szanse wszystkim</button>
               </div>
@@ -895,20 +896,22 @@
     }
 
     // =====================================================================
-    // SZANSE W KOLE
-    // Każda wygrana w kole mnoży wagę gracza przez decayFactor (domyślnie 0,5).
-    // Drobnostki (losowanie wielu osób) nie zmniejszają szans.
+    // SZANSE W LOSOWANIACH
+    // Każda licząca się wygrana mnoży wagę gracza przez decayFactor (domyślnie 0,5).
+    // Wygrana obniża szanse na nagrody tej samej i niższej rangi: duża na duże i małe, mała tylko na małe.
+    // Drobnostki to zawsze małe nagrody. Rangę nagrody z koła ustala moderator (small), domyślnie jest duża.
     // =====================================================================
-    function countWins(player, draws) {
-      const key = normalizeNick(player.nick);
-      const fromHistory = draws.filter((d) => d.kind === 'wheel' && d.winners.some((w) => normalizeNick(w) === key)).length;
-      // player.wins to wygrane zapisane jeszcze przez starą wersję strony
-      return fromHistory + Math.max(0, Number(player.wins) || 0);
+    function winsByNick(draws) {
+      const wins = new Map();
+      draws.forEach((d) => new Set(d.winners.map(normalizeNick)).forEach((key) => wins.set(key, (wins.get(key) || 0) + 1)));
+      return wins;
     }
 
     function computeWheelWeights(participants, draws, decayFactor) {
       const decay = Math.min(0.95, Math.max(0.1, Number(decayFactor) || 0.5));
-      const wins = participants.map((p) => countWins(p, draws));
+      const won = winsByNick(draws);
+      // p.wins to wygrane zapisane jeszcze przez starą wersję strony
+      const wins = participants.map((p) => (won.get(normalizeNick(p.nick)) || 0) + Math.max(0, Number(p.wins) || 0));
       const weights = wins.map((w) => Math.pow(decay, w));
       const sum = weights.reduce((acc, w) => acc + w, 0) || 1;
       return { wins, weights, sum, percents: weights.map((w) => (w / sum) * 100) };
@@ -921,6 +924,17 @@
         if (r < 0) return i;
       }
       return weights.length - 1;
+    }
+
+    // Kilka różnych osób naraz: każdą kolejną losujemy z wagami tych, które zostały
+    function pickMany(weights, count) {
+      const left = weights.map((weight, i) => ({ i, weight }));
+      const picked = [];
+      while (picked.length < count && left.length) {
+        const rest = left.map((x) => x.weight);
+        picked.push(left.splice(pickWeighted(rest, rest.reduce((acc, w) => acc + w, 0)), 1)[0].i);
+      }
+      return picked;
     }
 
     function parseImportLines(rawText) {
@@ -1081,7 +1095,12 @@
     // Losowanie, które właśnie się kręci, jest ukryte w historii, żeby nie zdradzić wyniku
     const allDraws = () => [...state.t.drawHistory, ...state.localDraws].filter((d) => d.id !== wheel.playing?.id);
     const validDraws = () => allDraws().filter((d) => !d.void);
-    const oddsNow = () => computeWheelWeights(state.participants, validDraws().filter((d) => d.at > state.t.winsResetAt), state.t.decayFactor);
+    const isSmall = (d) => d.kind === 'multi' || d.small === true;
+    const oddsFrom = (small, t, draws, players) => computeWheelWeights(players, draws.filter((d) => !d.void && d.at > t.winsResetAt && (small || !isSmall(d))), t.decayFactor);
+    const oddsNow = (small) => oddsFrom(small, state.t, allDraws(), state.participants);
+    const samePrize = (a, b) => normalizeNick(a) === normalizeNick(b);
+    // Ranga zapamiętana z ostatniego losowania tej samej nagrody w kole
+    const knownSmall = (prize) => allDraws().filter((d) => d.kind === 'wheel' && !d.void && typeof d.small === 'boolean' && samePrize(d.prize, prize)).pop()?.small === true;
 
     function explain(err) {
       const code = String(err?.code || '');
@@ -1315,7 +1334,7 @@
       if (state.mod) {
         const inPool = state.t.prizePool.includes(draw.prize);
         if (inPool) actions.push(['prize', 'Usuń nagrodę z puli', 'gold'], ['prize-round', 'Usuń nagrodę i zacznij nową rundę', '']);
-        actions.push(['round', 'Nowa runda', ''], ['void', 'Unieważnij losowanie', '']);
+        actions.push(['rank', draw.small ? 'To duża nagroda' : 'To mała nagroda', ''], ['round', 'Nowa runda', ''], ['void', 'Unieważnij losowanie', '']);
       }
       actions.push(['close', 'Zamknij', state.mod ? '' : 'gold']);
       $('winnerActions').innerHTML = actions.map(([act, label, cls]) => `<button type="button" class="btn ${cls}" data-act="${act}">${label}</button>`).join('');
@@ -1323,15 +1342,26 @@
       if (!$('winnerDialog').open) $('winnerDialog').showModal();
     }
 
-    async function saveDraw(draw) {
-      const entry = { id: draw.id, at: draw.at, roundId: draw.roundId, kind: draw.kind, prize: draw.prize, winners: draw.winners, total: draw.nicks.length, void: false };
+    // Zwycięzców wybieramy podczas zapisu, z historii pobranej prosto z bazy. Dzięki temu losowanie
+    // kliknięte zaraz po poprzednim też uwzględnia już tamte wygrane.
+    async function runDraw(kind, prize, small, pick) {
+      const players = [...state.participants]; // lista z chwili kliknięcia, zmiany w trakcie zapisu jej nie przesuną
+      const nicks = players.map((p) => p.nick);
+      let draw;
+      let entry;
+      const make = (t) => {
+        draw = { id: newId(), at: Date.now(), roundId: t.roundId, kind, prize, small, nicks, ...pick(nicks, oddsFrom(small, t, [...t.drawHistory, ...state.localDraws], players)) };
+        entry = { id: draw.id, at: draw.at, roundId: draw.roundId, kind, prize, small, winners: draw.winners, total: nicks.length, void: false };
+        return { lastDraw: draw, drawHistory: [...t.drawHistory, entry].slice(-300) };
+      };
       try {
-        await store.transact((t) => ({ lastDraw: draw, drawHistory: [...t.drawHistory, entry].slice(-300) }));
+        await store.transact(make);
       } catch (err) {
         console.error('Zapis losowania', err);
         if (!String(err?.code).includes('permission-denied')) return toast(`Losowanie nie doszło do skutku: ${explain(err)}. Spróbuj ponownie.`, 'error');
         // Reguły bazy nie pozwalają na nowe pola: losowanie jest ważne, ale zna je tylko to okno
         toast('Baza odrzuciła zapis losowania. Wynik widać tylko w tym oknie, zanotuj go.', 'error');
+        if (!draw) make(state.t);
         state.localDraws.push(entry);
         seenDraw = draw.id;
         playDraw(draw);
@@ -1340,27 +1370,26 @@
     }
 
     let drawBusy = false;
+    let rankShownFor = null; // nagroda, dla której ustawiono już pole „Mała nagroda”
     async function drawWheelWinner() {
       if (!state.mod || drawBusy || wheel.playing || state.participants.length < 2) return;
       drawBusy = true;
       renderWheel();
-      const { weights, sum } = oddsNow();
-      const nicks = state.participants.map((p) => p.nick);
-      const winnerIndex = pickWeighted(weights, sum);
-      await saveDraw({ id: newId(), at: Date.now(), roundId: state.t.roundId, kind: 'wheel', prize: $('prizeSelect').value || FALLBACK_PRIZE, nicks, winnerIndex, winners: [nicks[winnerIndex]], offset: 0.18 + random() * 0.64 });
+      await runDraw('wheel', $('prizeSelect').value || FALLBACK_PRIZE, $('smallPrize').checked, (nicks, { weights, sum }) => {
+        const winnerIndex = pickWeighted(weights, sum);
+        return { winnerIndex, winners: [nicks[winnerIndex]], offset: 0.18 + random() * 0.64 };
+      });
       drawBusy = false;
       renderWheel();
     }
 
     async function drawMany() {
       if (!state.mod || drawBusy || wheel.playing) return;
-      const pool = state.participants.map((p) => p.nick);
-      if (!pool.length) return toast('Na liście nie ma jeszcze nikogo do wylosowania.', 'error');
-      const count = Math.min(50, pool.length, Math.max(1, parseInt($('multiCount').value, 10) || 1));
-      const winners = [];
-      while (winners.length < count) winners.push(pool.splice(Math.floor(random() * pool.length), 1)[0]);
+      const people = state.participants.length;
+      if (!people) return toast('Na liście nie ma jeszcze nikogo do wylosowania.', 'error');
+      const count = Math.min(50, people, Math.max(1, parseInt($('multiCount').value, 10) || 1));
       drawBusy = true;
-      await saveDraw({ id: newId(), at: Date.now(), roundId: state.t.roundId, kind: 'multi', prize: 'Drobnostki', nicks: state.participants.map((p) => p.nick), winners });
+      await runDraw('multi', 'Drobnostki', true, (nicks, { weights }) => ({ winners: pickMany(weights, count).map((i) => nicks[i]) }));
       drawBusy = false;
       renderWheel();
     }
@@ -1389,6 +1418,17 @@
       const local = state.localDraws.find((d) => d.id === id);
       if (local) { local.void = true; renderAll(); return true; }
       return modSave('Nie udało się unieważnić losowania', () => store.transact((t) => ({ drawHistory: t.drawHistory.map((d) => (d.id === id ? { ...d, void: true } : d)) })));
+    }
+
+    async function setRank(prize, small) {
+      const change = (d) => (d.kind === 'wheel' && samePrize(d.prize, prize) ? { ...d, small } : d);
+      state.localDraws = state.localDraws.map(change);
+      if (state.t.drawHistory.some((d) => d.kind === 'wheel' && samePrize(d.prize, prize))
+        && !await modSave('Nie udało się zmienić rangi nagrody', () => store.transact((t) => ({ drawHistory: t.drawHistory.map(change) })))) return false;
+      if (samePrize($('prizeSelect').value, prize)) $('smallPrize').checked = small;
+      renderAll();
+      toast(small ? `${prize}: mała nagroda, obniża szanse tylko na małe.` : `${prize}: duża nagroda, obniża szanse na duże i małe.`);
+      return true;
     }
 
     // =====================================================================
@@ -1546,7 +1586,8 @@
     // =====================================================================
     function renderWheel() {
       const { t } = state;
-      const odds = oddsNow();
+      const odds = oddsNow(false);
+      const small = oddsNow(true);
       const spinning = Boolean(wheel.playing) || drawBusy;
 
       $('soundBtn').textContent = state.sound ? 'Dźwięk: włączony' : 'Dźwięk: wyłączony';
@@ -1560,6 +1601,11 @@
         return `<option value="${escapeHtml(p)}">${escapeHtml(p)}${n > 1 ? ` (${n} szt.)` : ''}</option>`;
       }).join('');
       if (t.prizePool.includes(chosen)) select.value = chosen;
+      if (rankShownFor !== select.value) {
+        rankShownFor = select.value;
+        $('smallPrize').checked = knownSmall(select.value);
+      }
+      $('smallPrize').disabled = spinning;
 
       $('spinControls').hidden = !state.mod;
       $('spinBtn').disabled = spinning || state.participants.length < 2;
@@ -1590,11 +1636,12 @@
       $('playersCount').textContent = state.participants.length;
       const reduced = odds.wins.filter(Boolean).length;
       $('oddsNote').textContent = !state.participants.length ? '' : reduced
-        ? `${reduced} ${plural(reduced, 'osoba ma', 'osoby mają', 'osób ma')} mniejsze szanse po wygranej w kole (przerywana ramka).`
-        : 'Wszyscy mają równe szanse.';
+        ? `${reduced} ${plural(reduced, 'osoba ma', 'osoby mają', 'osób ma')} mniejsze szanse na wszystkie nagrody po dużej wygranej (przerywana ramka).`
+        : 'Na duże nagrody wszyscy mają równe szanse.';
       $('playersList').innerHTML = state.participants.length
         ? state.participants.map((p, i) => {
-          const title = `Szansa ${odds.percents[i].toLocaleString('pl-PL', { maximumFractionDigits: 1 })}%${odds.wins[i] ? `, wygrane w kole: ${odds.wins[i]}` : ''}`;
+          const pct = (o) => `${o.percents[i].toLocaleString('pl-PL', { maximumFractionDigits: 1 })}%`;
+          const title = `Duża nagroda: szansa ${pct(odds)}, duże wygrane: ${odds.wins[i]}. Mała nagroda: szansa ${pct(small)}, wszystkie wygrane: ${small.wins[i]}`;
           const cls = `chip${odds.wins[i] ? ' half' : ''}`;
           return state.mod
             ? `<button type="button" class="${cls}" title="${title}. Kliknij, żeby usunąć" data-remove-player="${escapeHtml(p.id)}">${escapeHtml(p.nick)} ×</button>`
@@ -1605,7 +1652,7 @@
       $('poolCount').textContent = t.prizePool.length;
       $('poolList').innerHTML = t.prizePool.map((p) => `<li>${escapeHtml(p)}</li>`).join('') || '<li class="muted small">Pula jest pusta.</li>';
 
-      $('historyList').innerHTML = allDraws().slice(-60).reverse().map((d) => `<li class="${d.void ? 'void' : ''}"><span><strong>${escapeHtml(d.winners.join(', '))}</strong><br><span class="small muted">${escapeHtml(d.prize)}</span></span><span class="when">${formatTime(d.at)}${state.mod && !d.void ? `<br><button type="button" class="link small" data-void="${escapeHtml(d.id)}">Unieważnij</button>` : ''}</span></li>`).join('') || '<li class="muted small">Tu pojawią się wszystkie wylosowane nagrody.</li>';
+      $('historyList').innerHTML = allDraws().slice(state.mod ? -300 : -60).reverse().map((d) => `<li class="${d.void ? 'void' : ''}"><span><strong>${escapeHtml(d.winners.join(', '))}</strong><br><span class="small muted">${escapeHtml(d.prize)}${d.kind === 'wheel' && d.small ? ' (mała nagroda)' : ''}</span>${state.mod && !d.void && d.kind === 'wheel' ? `<br><button type="button" class="link small" data-rank="${escapeHtml(d.id)}">${d.small ? 'Zmień na dużą' : 'Zmień na małą'}</button>` : ''}</span><span class="when">${formatTime(d.at)}${state.mod && !d.void ? `<br><button type="button" class="link small" data-void="${escapeHtml(d.id)}">Unieważnij</button>` : ''}</span></li>`).join('') || '<li class="muted small">Tu pojawią się wszystkie wylosowane nagrody.</li>';
       syncWheel();
     }
 
@@ -1950,6 +1997,8 @@
         if (d) copyText(d.winners.map((n, i) => `${i + 1}. ${n}`).join('\n'), 'Skopiowano listę.');
       });
       delegate('historyList', 'data-void', (b) => voidDraw(b.dataset.void));
+      delegate('historyList', 'data-rank', (b) => { const d = allDraws().find((x) => x.id === b.dataset.rank); if (d) setRank(d.prize, !d.small); });
+      $('prizeSelect').addEventListener('change', renderWheel);
       delegate('playersList', 'data-remove-player', async (b) => {
         const p = state.participants.find((x) => x.id === b.dataset.removePlayer);
         if (!p || !await askConfirm({ title: 'Usunąć gracza z koła?', text: p.nick, yes: 'Usuń' })) return;
@@ -1964,6 +2013,11 @@
         if (act === 'round') done = await startNewRound();
         if (act === 'prize-round') { done = await startNewRound(); if (done) await removePrize(prize); }
         if (act === 'void') done = await voidDraw($('winnerDialog').dataset.draw);
+        if (act === 'rank') { // okienko zostaje otwarte, żeby można było jeszcze usunąć nagrodę z puli
+          const small = b.textContent === 'To mała nagroda';
+          if (await setRank(prize, small)) b.textContent = small ? 'To duża nagroda' : 'To mała nagroda';
+          return;
+        }
         if (done) $('winnerDialog').close();
       });
 
@@ -2060,7 +2114,7 @@
       $('decayRange').addEventListener('input', (e) => { $('decayValue').textContent = Number(e.target.value).toFixed(2).replace('.', ','); });
       $('decayRange').addEventListener('change', (e) => { const v = Number(e.target.value); modSave('Nie udało się zapisać współczynnika', () => store.transact(() => ({ decayFactor: v }))); });
       click('resetWinsBtn', async () => {
-        if (!await askConfirm({ title: 'Wyrównać szanse?', text: 'Dotychczasowe wygrane przestaną zmniejszać szanse. Historia losowań zostaje.', yes: 'Wyrównaj', danger: false })) return;
+        if (!await askConfirm({ title: 'Wyrównać szanse?', text: 'Dotychczasowe wygrane przestaną zmniejszać szanse na duże i małe nagrody. Historia losowań zostaje.', yes: 'Wyrównaj', danger: false })) return;
         const ok = await modSave('Nie udało się wyrównać szans', async () => { await store.transact(() => ({ winsResetAt: Date.now() })); await store.resetWins(state.participants.map((p) => p.id)); });
         if (ok) toast('Wszyscy mają znów równe szanse.');
       });
